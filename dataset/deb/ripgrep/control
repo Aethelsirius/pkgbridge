@@ -1,0 +1,67 @@
+Source: rust-ripgrep
+Section: utils
+Priority: optional
+Build-Depends: debhelper (>= 11),
+ dh-cargo (>= 18),
+ cargo:native,
+ rustc:native,
+ libstd-rust-dev,
+ librust-bstr-0.2+default-dev (>= 0.2.12-~~),
+ librust-clap-2+suggestions-dev (>= 2.33.0-~~),
+ librust-grep-0.2+default-dev (>= 0.2.7-~~),
+ librust-grep-searcher+default-dev (>= 0.1.3-~~),
+ librust-ignore-0.4+default-dev (>= 0.4.16-~~),
+ librust-lazy-static-1+default-dev (>= 1.1.0-~~),
+ librust-log-0.4+default-dev (>= 0.4.5-~~),
+ librust-num-cpus-1+default-dev (>= 1.8.0-~~),
+ librust-regex-1+default-dev (>= 1.3.5-~~),
+ librust-serde-json-1+default-dev (>= 1.0.23-~~),
+ librust-termcolor-1+default-dev (>= 1.1.0-~~),
+ asciidoc,
+ bash-completion,
+ xsltproc,
+ docbook-xsl
+Maintainer: Debian Rust Maintainers <pkg-rust-maintainers@alioth-lists.debian.net>
+Uploaders:
+ Sylvestre Ledru <sylvestre@debian.org>
+Standards-Version: 4.4.1
+Vcs-Git: https://salsa.debian.org/rust-team/debcargo-conf.git [src/ripgrep]
+Vcs-Browser: https://salsa.debian.org/rust-team/debcargo-conf/tree/master/src/ripgrep
+Homepage: https://github.com/BurntSushi/ripgrep
+
+# FIXME (packages."(name)".section) debcargo auto-generated summaries are very long, consider overriding
+
+Package: ripgrep
+Architecture: any
+Multi-Arch: allowed
+Depends:
+ ${misc:Depends},
+ ${shlibs:Depends},
+ ${cargo:Depends}
+Recommends:
+ ${cargo:Recommends}
+Suggests:
+ ${cargo:Suggests}
+Provides:
+ ${cargo:Provides}
+Built-Using: ${cargo:Built-Using}
+XB-X-Cargo-Built-Using: ${cargo:X-Cargo-Built-Using}
+Description: Recursively searches directories for a regex pattern
+ ripgrep is a line-oriented search tool that recursively searches your current
+ directory for a regex pattern while respecting your gitignore rules and
+ automatically skip hidden files/directories (smart filtering) and binary files.
+ ripgrep is similar to other popular search tools like The Silver Searcher, ack
+ and grep.
+ .
+ ripgrep is generally faster than both The Silver Searcher and GNU grep. It
+ defaults to recursive directory search and won't search files ignored by your
+ `.gitignore` files. Use ripgrep if you like speed, filtering by default, fewer
+ bugs, and Unicode support.
+ .
+ On the other hand, if you like multiline search, then ripgrep may not quite
+ meet your needs (yet), and it will never support fancy regex features such as
+ backreferences or lookaround
+ .
+ This package contains the following binaries built from the Rust crate
+ "ripgrep":
+  - rg

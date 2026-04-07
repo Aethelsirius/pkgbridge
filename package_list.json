@@ -1,0 +1,1044 @@
+{
+  "packages": [
+    {
+      "name": "alacritty",
+      "deb": "rust-alacritty",
+      "rpm": "rust-alacritty",
+      "pkgbuild": "alacritty",
+      "nix": "alacritty",
+      "ebuild": "x11-terms/alacritty"
+    },
+    {
+      "name": "bat",
+      "deb": "rust-bat",
+      "rpm": "rust-bat",
+      "pkgbuild": "bat",
+      "nix": "bat",
+      "ebuild": "sys-apps/bat"
+    },
+    {
+      "name": "borg",
+      "deb": "borgbackup",
+      "rpm": "borgbackup",
+      "pkgbuild": "borg",
+      "nix": "borgbackup",
+      "ebuild": "app-backup/borgbackup"
+    },
+    {
+      "name": "btop",
+      "deb": "btop",
+      "rpm": "btop",
+      "pkgbuild": "btop",
+      "nix": "btop",
+      "ebuild": "sys-process/btop"
+    },
+    {
+      "name": "entr",
+      "deb": "entr",
+      "rpm": "entr",
+      "pkgbuild": "entr",
+      "nix": "entr",
+      "ebuild": "app-admin/entr"
+    },
+    {
+      "name": "eza",
+      "deb": "rust-eza",
+      "rpm": "rust-eza",
+      "pkgbuild": "eza",
+      "nix": "eza",
+      "ebuild": "sys-apps/eza"
+    },
+    {
+      "name": "fd",
+      "deb": "rust-fd-find",
+      "rpm": "rust-fd-find",
+      "pkgbuild": "fd",
+      "nix": "fd",
+      "ebuild": "sys-apps/fd"
+    },
+    {
+      "name": "fzf",
+      "deb": "fzf",
+      "rpm": "fzf",
+      "pkgbuild": "fzf",
+      "nix": "fzf",
+      "ebuild": "app-shells/fzf"
+    },
+    {
+      "name": "geary",
+      "deb": "geary",
+      "rpm": "geary",
+      "pkgbuild": "geary",
+      "nix": "geary",
+      "ebuild": "mail-client/geary"
+    },
+    {
+      "name": "gh",
+      "deb": "gh",
+      "rpm": "gh",
+      "pkgbuild": "github-cli",
+      "nix": "gh",
+      "ebuild": "dev-util/github-cli"
+    },
+    {
+      "name": "gimp",
+      "deb": "gimp",
+      "rpm": "gimp",
+      "pkgbuild": "gimp",
+      "nix": "gimp",
+      "ebuild": "media-gfx/gimp"
+    },
+    {
+      "name": "git-delta",
+      "deb": "git-delta",
+      "rpm": "rust-git-delta",
+      "pkgbuild": "git-delta",
+      "nix": "delta",
+      "ebuild": "dev-util/git-delta"
+    },
+    {
+      "name": "helm",
+      "deb": "helm",
+      "rpm": "helm",
+      "pkgbuild": "helm",
+      "nix": "helm",
+      "ebuild": "app-admin/helm"
+    },
+    {
+      "name": "htop",
+      "deb": "htop",
+      "rpm": "htop",
+      "pkgbuild": "htop",
+      "nix": "htop",
+      "ebuild": "sys-process/htop"
+    },
+    {
+      "name": "httpie",
+      "deb": "httpie",
+      "rpm": "httpie",
+      "pkgbuild": "httpie",
+      "nix": "httpie",
+      "ebuild": "net-misc/httpie"
+    },
+    {
+      "name": "hyperfine",
+      "deb": "rust-hyperfine",
+      "rpm": "rust-hyperfine",
+      "pkgbuild": "hyperfine",
+      "nix": "hyperfine",
+      "ebuild": "app-benchmarks/hyperfine"
+    },
+    {
+      "name": "inkscape",
+      "deb": "inkscape",
+      "rpm": "inkscape",
+      "pkgbuild": "inkscape",
+      "nix": "inkscape",
+      "ebuild": "media-gfx/inkscape"
+    },
+    {
+      "name": "jq",
+      "deb": "jq",
+      "rpm": "jq",
+      "pkgbuild": "jq",
+      "nix": "jq",
+      "ebuild": "app-misc/jq"
+    },
+    {
+      "name": "kitty",
+      "deb": "kitty",
+      "rpm": "kitty",
+      "pkgbuild": "kitty",
+      "nix": "kitty",
+      "ebuild": "x11-terms/kitty"
+    },
+    {
+      "name": "lsof",
+      "deb": "lsof",
+      "rpm": "lsof",
+      "pkgbuild": "lsof",
+      "nix": "lsof",
+      "ebuild": "sys-process/lsof"
+    },
+    {
+      "name": "mosh",
+      "deb": "mosh",
+      "rpm": "mosh",
+      "pkgbuild": "mosh",
+      "nix": "mosh",
+      "ebuild": "net-misc/mosh"
+    },
+    {
+      "name": "neovim",
+      "deb": "neovim",
+      "rpm": "neovim",
+      "pkgbuild": "neovim",
+      "nix": "neovim",
+      "ebuild": "app-editors/neovim"
+    },
+    {
+      "name": "obs-studio",
+      "deb": "obs-studio",
+      "rpm": "obs-studio",
+      "pkgbuild": "obs-studio",
+      "nix": "obs-studio",
+      "ebuild": "media-video/obs-studio"
+    },
+    {
+      "name": "parallel",
+      "deb": "parallel",
+      "rpm": "parallel",
+      "pkgbuild": "parallel",
+      "nix": "parallel",
+      "ebuild": "sys-process/parallel"
+    },
+    {
+      "name": "pgcli",
+      "deb": "pgcli",
+      "rpm": "pgcli",
+      "pkgbuild": "pgcli",
+      "nix": "pgcli",
+      "ebuild": "dev-db/pgcli"
+    },
+    {
+      "name": "podman",
+      "deb": "podman",
+      "rpm": "podman",
+      "pkgbuild": "podman",
+      "nix": "podman",
+      "ebuild": "app-containers/podman"
+    },
+    {
+      "name": "pre-commit",
+      "deb": "pre-commit",
+      "rpm": "pre-commit",
+      "pkgbuild": "pre-commit",
+      "nix": "pre-commit",
+      "ebuild": "dev-vcs/pre-commit"
+    },
+    {
+      "name": "procs",
+      "deb": "rust-procs",
+      "rpm": "rust-procs",
+      "pkgbuild": "procs",
+      "nix": "procs",
+      "ebuild": "sys-process/procs"
+    },
+    {
+      "name": "qbittorrent",
+      "deb": "qbittorrent",
+      "rpm": "qbittorrent",
+      "pkgbuild": "qbittorrent",
+      "nix": "qbittorrent",
+      "ebuild": "net-p2p/qbittorrent"
+    },
+    {
+      "name": "rclone",
+      "deb": "rclone",
+      "rpm": "rclone",
+      "pkgbuild": "rclone",
+      "nix": "rclone",
+      "ebuild": "net-misc/rclone"
+    },
+    {
+      "name": "restic",
+      "deb": "restic",
+      "rpm": "restic",
+      "pkgbuild": "restic",
+      "nix": "restic",
+      "ebuild": "app-backup/restic"
+    },
+    {
+      "name": "ripgrep",
+      "deb": "rust-ripgrep",
+      "rpm": "rust-ripgrep",
+      "pkgbuild": "ripgrep",
+      "nix": "ripgrep",
+      "ebuild": "sys-apps/ripgrep"
+    },
+    {
+      "name": "shellcheck",
+      "deb": "shellcheck",
+      "rpm": "ShellCheck",
+      "pkgbuild": "shellcheck",
+      "nix": "shellcheck",
+      "ebuild": "dev-util/shellcheck"
+    },
+    {
+      "name": "strace",
+      "deb": "strace",
+      "rpm": "strace",
+      "pkgbuild": "strace",
+      "nix": "strace",
+      "ebuild": "dev-debug/strace"
+    },
+    {
+      "name": "syncthing",
+      "deb": "syncthing",
+      "rpm": "syncthing",
+      "pkgbuild": "syncthing",
+      "nix": "syncthing",
+      "ebuild": "net-p2p/syncthing"
+    },
+    {
+      "name": "thunderbird",
+      "deb": "thunderbird",
+      "rpm": "thunderbird",
+      "pkgbuild": "thunderbird",
+      "nix": "thunderbird",
+      "ebuild": "mail-client/thunderbird"
+    },
+    {
+      "name": "tmux",
+      "deb": "tmux",
+      "rpm": "tmux",
+      "pkgbuild": "tmux",
+      "nix": "tmux",
+      "ebuild": "app-misc/tmux"
+    },
+    {
+      "name": "valgrind",
+      "deb": "valgrind",
+      "rpm": "valgrind",
+      "pkgbuild": "valgrind",
+      "nix": "valgrind",
+      "ebuild": "dev-debug/valgrind"
+    },
+    {
+      "name": "vlc",
+      "deb": "vlc",
+      "rpm": "vlc",
+      "pkgbuild": "vlc",
+      "nix": "vlc",
+      "ebuild": "media-video/vlc"
+    },
+    {
+      "name": "yamllint",
+      "deb": "yamllint",
+      "rpm": "yamllint",
+      "pkgbuild": "yamllint",
+      "nix": "yamllint",
+      "ebuild": "dev-util/yamllint"
+    },
+    {
+      "name": "yq",
+      "deb": "yq",
+      "rpm": "yq",
+      "pkgbuild": "yq",
+      "nix": "yq",
+      "ebuild": "app-misc/yq"
+    },
+    {
+      "name": "zoxide",
+      "deb": "rust-zoxide",
+      "rpm": "rust-zoxide",
+      "pkgbuild": "zoxide",
+      "nix": "zoxide",
+      "ebuild": "app-shells/zoxide"
+    },
+    {
+      "name": "zsh",
+      "deb": "zsh",
+      "rpm": "zsh",
+      "pkgbuild": "zsh",
+      "nix": "zsh",
+      "ebuild": "app-shells/zsh"
+    },
+    {
+      "name": "micro",
+      "deb": "micro",
+      "rpm": "micro",
+      "pkgbuild": "micro",
+      "nix": "micro",
+      "ebuild": "app-editors/micro"
+    },
+    {
+      "name": "just",
+      "deb": "rust-just",
+      "rpm": "rust-just",
+      "pkgbuild": "just",
+      "nix": "just",
+      "ebuild": "dev-build/just"
+    },
+    {
+      "name": "ncdu",
+      "deb": "ncdu",
+      "rpm": "ncdu",
+      "pkgbuild": "ncdu",
+      "nix": "ncdu",
+      "ebuild": "sys-fs/ncdu"
+    },
+    {
+      "name": "duf",
+      "deb": "duf",
+      "rpm": "duf",
+      "pkgbuild": "duf",
+      "nix": "duf",
+      "ebuild": "sys-fs/duf"
+    },
+    {
+      "name": "atuin",
+      "deb": "atuin",
+      "rpm": "atuin",
+      "pkgbuild": "atuin",
+      "nix": "atuin",
+      "ebuild": "app-shells/atuin"
+    },
+    {
+      "name": "dust",
+      "deb": "rust-du-dust",
+      "rpm": "du-dust",
+      "pkgbuild": "dust",
+      "nix": "dust",
+      "ebuild": "sys-block/dust"
+    },
+    {
+      "name": "fastfetch",
+      "deb": "fastfetch",
+      "rpm": "fastfetch",
+      "pkgbuild": "fastfetch",
+      "nix": "fastfetch",
+      "ebuild": "app-misc/fastfetch"
+    },
+    {
+      "name": "fish",
+      "deb": "fish",
+      "rpm": "fish",
+      "pkgbuild": "fish",
+      "nix": "fish",
+      "ebuild": "app-shells/fish"
+    },
+    {
+      "name": "zathura",
+      "deb": "zathura",
+      "rpm": "zathura",
+      "pkgbuild": "zathura",
+      "nix": "zathura",
+      "ebuild": "app-text/zathura"
+    },
+    {
+      "name": "lsd",
+      "deb": "rust-lsd",
+      "rpm": "rust-lsd",
+      "pkgbuild": "lsd",
+      "nix": "lsd",
+      "ebuild": "sys-apps/lsd"
+    },
+    {
+      "name": "age",
+      "deb": "age",
+      "rpm": "age",
+      "pkgbuild": "age",
+      "nix": "age",
+      "ebuild": "app-crypt/age"
+    },
+    {
+      "name": "sccache",
+      "deb": "sccache",
+      "rpm": "rust-sccache",
+      "pkgbuild": "sccache",
+      "nix": "sccache",
+      "ebuild": "dev-util/sccache"
+    },
+    {
+      "name": "ccache",
+      "deb": "ccache",
+      "rpm": "ccache",
+      "pkgbuild": "ccache",
+      "nix": "ccache",
+      "ebuild": "dev-util/ccache"
+    },
+    {
+      "name": "autojump",
+      "deb": "autojump",
+      "rpm": "autojump",
+      "pkgbuild": "autojump",
+      "nix": "autojump",
+      "ebuild": "app-shells/autojump"
+    },
+    {
+      "name": "ranger",
+      "deb": "ranger",
+      "rpm": "ranger",
+      "pkgbuild": "ranger",
+      "nix": "ranger",
+      "ebuild": "app-misc/ranger"
+    },
+    {
+      "name": "nnn",
+      "deb": "nnn",
+      "rpm": "nnn",
+      "pkgbuild": "nnn",
+      "nix": "nnn",
+      "ebuild": "app-misc/nnn"
+    },
+    {
+      "name": "vifm",
+      "deb": "vifm",
+      "rpm": "vifm",
+      "pkgbuild": "vifm",
+      "nix": "vifm",
+      "ebuild": "app-misc/vifm"
+    },
+    {
+      "name": "screenfetch",
+      "deb": "screenfetch",
+      "rpm": "screenfetch",
+      "pkgbuild": "screenfetch",
+      "nix": "screenfetch",
+      "ebuild": "app-misc/screenfetch"
+    },
+    {
+      "name": "nmap",
+      "deb": "nmap",
+      "rpm": "nmap",
+      "pkgbuild": "nmap",
+      "nix": "nmap",
+      "ebuild": "net-analyzer/nmap"
+    },
+    {
+      "name": "calibre",
+      "deb": "calibre",
+      "rpm": "calibre",
+      "pkgbuild": "calibre",
+      "nix": "calibre",
+      "ebuild": "app-text/calibre"
+    },
+    {
+      "name": "cloc",
+      "deb": "cloc",
+      "rpm": "cloc",
+      "pkgbuild": "cloc",
+      "nix": "cloc",
+      "ebuild": "dev-util/cloc"
+    },
+    {
+      "name": "colordiff",
+      "deb": "colordiff",
+      "rpm": "colordiff",
+      "pkgbuild": "colordiff",
+      "nix": "colordiff",
+      "ebuild": "app-misc/colordiff"
+    },
+    {
+      "name": "pandoc",
+      "deb": "pandoc",
+      "rpm": "pandoc-cli",
+      "pkgbuild": "pandoc-cli",
+      "nix": "pandoc",
+      "ebuild": "dev-haskell/pandoc"
+    },
+    {
+      "name": "mtr",
+      "deb": "mtr",
+      "rpm": "mtr",
+      "pkgbuild": "mtr",
+      "nix": "mtr",
+      "ebuild": "net-analyzer/mtr"
+    },
+    {
+      "name": "iperf3",
+      "deb": "iperf3",
+      "rpm": "iperf3",
+      "pkgbuild": "iperf3",
+      "nix": "iperf3",
+      "ebuild": "net-misc/iperf"
+    },
+    {
+      "name": "iftop",
+      "deb": "iftop",
+      "rpm": "iftop",
+      "pkgbuild": "iftop",
+      "nix": "iftop",
+      "ebuild": "net-analyzer/iftop"
+    },
+    {
+      "name": "bmon",
+      "deb": "bmon",
+      "rpm": "bmon",
+      "pkgbuild": "bmon",
+      "nix": "bmon",
+      "ebuild": "net-analyzer/bmon"
+    },
+    {
+      "name": "sysstat",
+      "deb": "sysstat",
+      "rpm": "sysstat",
+      "pkgbuild": "sysstat",
+      "nix": "sysstat",
+      "ebuild": "app-admin/sysstat"
+    },
+    {
+      "name": "iotop-c",
+      "deb": "iotop-c",
+      "rpm": "iotop-c",
+      "pkgbuild": "iotop-c",
+      "nix": "iotop-c",
+      "ebuild": "sys-process/iotop-c"
+    },
+    {
+      "name": "lm-sensors",
+      "deb": "lm-sensors",
+      "rpm": "lm_sensors",
+      "pkgbuild": "lm_sensors",
+      "nix": "lm_sensors",
+      "ebuild": "sys-apps/lm-sensors"
+    },
+    {
+      "name": "pigz",
+      "deb": "pigz",
+      "rpm": "pigz",
+      "pkgbuild": "pigz",
+      "nix": "pigz",
+      "ebuild": "app-arch/pigz"
+    },
+    {
+      "name": "ffmpeg",
+      "deb": "ffmpeg",
+      "rpm": "ffmpeg",
+      "pkgbuild": "ffmpeg",
+      "nix": "ffmpeg",
+      "ebuild": "media-video/ffmpeg"
+    },
+    {
+      "name": "mediainfo",
+      "deb": "mediainfo",
+      "rpm": "mediainfo",
+      "pkgbuild": "mediainfo",
+      "nix": "mediainfo",
+      "ebuild": "media-video/mediainfo"
+    },
+    {
+      "name": "sox",
+      "deb": "sox",
+      "rpm": "sox",
+      "pkgbuild": "sox",
+      "nix": "sox",
+      "ebuild": "media-sound/sox"
+    },
+    {
+      "name": "pass",
+      "deb": "password-store",
+      "rpm": "pass",
+      "pkgbuild": "pass",
+      "nix": "pass",
+      "ebuild": "app-admin/pass"
+    },
+    {
+      "name": "asciinema",
+      "deb": "asciinema",
+      "rpm": "asciinema",
+      "pkgbuild": "asciinema",
+      "nix": "asciinema",
+      "ebuild": "app-misc/asciinema"
+    },
+    {
+      "name": "aria2",
+      "deb": "aria2",
+      "rpm": "aria2",
+      "pkgbuild": "aria2",
+      "nix": "aria2",
+      "ebuild": "net-misc/aria2"
+    },
+    {
+      "name": "beets",
+      "deb": "beets",
+      "rpm": "beets",
+      "pkgbuild": "beets",
+      "nix": "beets",
+      "ebuild": "media-sound/beets"
+    },
+    {
+      "name": "cabextract",
+      "deb": "cabextract",
+      "rpm": "cabextract",
+      "pkgbuild": "cabextract",
+      "nix": "cabextract",
+      "ebuild": "app-arch/cabextract"
+    },
+    {
+      "name": "calcurse",
+      "deb": "calcurse",
+      "rpm": "calcurse",
+      "pkgbuild": "calcurse",
+      "nix": "calcurse",
+      "ebuild": "app-office/calcurse"
+    },
+    {
+      "name": "ccze",
+      "deb": "ccze",
+      "rpm": "ccze",
+      "pkgbuild": "ccze",
+      "nix": "ccze",
+      "ebuild": "app-admin/ccze"
+    },
+    {
+      "name": "chafa",
+      "deb": "chafa",
+      "rpm": "chafa",
+      "pkgbuild": "chafa",
+      "nix": "chafa",
+      "ebuild": "media-gfx/chafa"
+    },
+    {
+      "name": "clamav",
+      "deb": "clamav",
+      "rpm": "clamav",
+      "pkgbuild": "clamav",
+      "nix": "clamav",
+      "ebuild": "app-antivirus/clamav"
+    },
+    {
+      "name": "cscope",
+      "deb": "cscope",
+      "rpm": "cscope",
+      "pkgbuild": "cscope",
+      "nix": "cscope",
+      "ebuild": "dev-util/cscope"
+    },
+    {
+      "name": "diffstat",
+      "deb": "diffstat",
+      "rpm": "diffstat",
+      "pkgbuild": "diffstat",
+      "nix": "diffstat",
+      "ebuild": "dev-util/diffstat"
+    },
+    {
+      "name": "elinks",
+      "deb": "elinks",
+      "rpm": "elinks",
+      "pkgbuild": "elinks",
+      "nix": "elinks",
+      "ebuild": "www-client/elinks"
+    },
+    {
+      "name": "evince",
+      "deb": "evince",
+      "rpm": "evince",
+      "pkgbuild": "evince",
+      "nix": "evince",
+      "ebuild": "app-text/evince"
+    },
+    {
+      "name": "fdupes",
+      "deb": "fdupes",
+      "rpm": "fdupes",
+      "pkgbuild": "fdupes",
+      "nix": "fdupes",
+      "ebuild": "app-misc/fdupes"
+    },
+    {
+      "name": "fswatch",
+      "deb": "fswatch",
+      "rpm": "fswatch",
+      "pkgbuild": "fswatch",
+      "nix": "fswatch",
+      "ebuild": "sys-fs/fswatch"
+    },
+    {
+      "name": "git-lfs",
+      "deb": "git-lfs",
+      "rpm": "git-lfs",
+      "pkgbuild": "git-lfs",
+      "nix": "git-lfs",
+      "ebuild": "dev-vcs/git-lfs"
+    },
+    {
+      "name": "glances",
+      "deb": "glances",
+      "rpm": "glances",
+      "pkgbuild": "glances",
+      "nix": "glances",
+      "ebuild": "sys-process/glances"
+    },
+    {
+      "name": "gnuplot",
+      "deb": "gnuplot",
+      "rpm": "gnuplot",
+      "pkgbuild": "gnuplot",
+      "nix": "gnuplot",
+      "ebuild": "sci-visualization/gnuplot"
+    },
+    {
+      "name": "grc",
+      "deb": "grc",
+      "rpm": "grc",
+      "pkgbuild": "grc",
+      "nix": "grc",
+      "ebuild": "app-misc/grc"
+    },
+    {
+      "name": "hunspell",
+      "deb": "hunspell",
+      "rpm": "hunspell",
+      "pkgbuild": "hunspell",
+      "nix": "hunspell",
+      "ebuild": "app-text/hunspell"
+    },
+    {
+      "name": "hwinfo",
+      "deb": "hwinfo",
+      "rpm": "hwinfo",
+      "pkgbuild": "hwinfo",
+      "nix": "hwinfo",
+      "ebuild": "sys-apps/hwinfo"
+    },
+    {
+      "name": "i2c-tools",
+      "deb": "i2c-tools",
+      "rpm": "i2c-tools",
+      "pkgbuild": "i2c-tools",
+      "nix": "i2c-tools",
+      "ebuild": "sys-apps/i2c-tools"
+    },
+    {
+      "name": "ipmitool",
+      "deb": "ipmitool",
+      "rpm": "ipmitool",
+      "pkgbuild": "ipmitool",
+      "nix": "ipmitool",
+      "ebuild": "sys-apps/ipmitool"
+    },
+    {
+      "name": "irssi",
+      "deb": "irssi",
+      "rpm": "irssi",
+      "pkgbuild": "irssi",
+      "nix": "irssi",
+      "ebuild": "net-irc/irssi"
+    },
+    {
+      "name": "isync",
+      "deb": "isync",
+      "rpm": "isync",
+      "pkgbuild": "isync",
+      "nix": "isync",
+      "ebuild": "net-mail/isync"
+    },
+    {
+      "name": "jdupes",
+      "deb": "jdupes",
+      "rpm": "jdupes",
+      "pkgbuild": "jdupes",
+      "nix": "jdupes",
+      "ebuild": "app-misc/jdupes"
+    },
+    {
+      "name": "keychain",
+      "deb": "keychain",
+      "rpm": "keychain",
+      "pkgbuild": "keychain",
+      "nix": "keychain",
+      "ebuild": "net-misc/keychain"
+    },
+    {
+      "name": "khard",
+      "deb": "khard",
+      "rpm": "khard",
+      "pkgbuild": "khard",
+      "nix": "khard",
+      "ebuild": "app-misc/khard"
+    },
+    {
+      "name": "lftp",
+      "deb": "lftp",
+      "rpm": "lftp",
+      "pkgbuild": "lftp",
+      "nix": "lftp",
+      "ebuild": "net-ftp/lftp"
+    },
+    {
+      "name": "lnav",
+      "deb": "lnav",
+      "rpm": "lnav",
+      "pkgbuild": "lnav",
+      "nix": "lnav",
+      "ebuild": "app-admin/lnav"
+    },
+    {
+      "name": "lynx",
+      "deb": "lynx",
+      "rpm": "lynx",
+      "pkgbuild": "lynx",
+      "nix": "lynx",
+      "ebuild": "www-client/lynx"
+    },
+    {
+      "name": "lzip",
+      "deb": "lzip",
+      "rpm": "lzip",
+      "pkgbuild": "lzip",
+      "nix": "lzip",
+      "ebuild": "app-arch/lzip"
+    },
+    {
+      "name": "lzop",
+      "deb": "lzop",
+      "rpm": "lzop",
+      "pkgbuild": "lzop",
+      "nix": "lzop",
+      "ebuild": "app-arch/lzop"
+    },
+    {
+      "name": "most",
+      "deb": "most",
+      "rpm": "most",
+      "pkgbuild": "most",
+      "nix": "most",
+      "ebuild": "sys-apps/most"
+    },
+    {
+      "name": "mpc",
+      "deb": "mpc",
+      "rpm": "mpc",
+      "pkgbuild": "mpc",
+      "nix": "mpc",
+      "ebuild": "media-sound/mpc"
+    },
+    {
+      "name": "mutt",
+      "deb": "mutt",
+      "rpm": "mutt",
+      "pkgbuild": "mutt",
+      "nix": "mutt",
+      "ebuild": "mail-client/mutt"
+    },
+    {
+      "name": "nethogs",
+      "deb": "nethogs",
+      "rpm": "nethogs",
+      "pkgbuild": "nethogs",
+      "nix": "nethogs",
+      "ebuild": "net-analyzer/nethogs"
+    },
+    {
+      "name": "pinfo",
+      "deb": "pinfo",
+      "rpm": "pinfo",
+      "pkgbuild": "pinfo",
+      "nix": "pinfo",
+      "ebuild": "app-text/pinfo"
+    },
+    {
+      "name": "plocate",
+      "deb": "plocate",
+      "rpm": "plocate",
+      "pkgbuild": "plocate",
+      "nix": "plocate",
+      "ebuild": "sys-apps/plocate"
+    },
+    {
+      "name": "powertop",
+      "deb": "powertop",
+      "rpm": "powertop",
+      "pkgbuild": "powertop",
+      "nix": "powertop",
+      "ebuild": "sys-power/powertop"
+    },
+    {
+      "name": "progress",
+      "deb": "progress",
+      "rpm": "progress",
+      "pkgbuild": "progress",
+      "nix": "progress",
+      "ebuild": "sys-apps/progress"
+    },
+    {
+      "name": "pv",
+      "deb": "pv",
+      "rpm": "pv",
+      "pkgbuild": "pv",
+      "nix": "pv",
+      "ebuild": "sys-apps/pv"
+    },
+    {
+      "name": "socat",
+      "deb": "socat",
+      "rpm": "socat",
+      "pkgbuild": "socat",
+      "nix": "socat",
+      "ebuild": "net-misc/socat"
+    },
+    {
+      "name": "sshpass",
+      "deb": "sshpass",
+      "rpm": "sshpass",
+      "pkgbuild": "sshpass",
+      "nix": "sshpass",
+      "ebuild": "net-misc/sshpass"
+    },
+    {
+      "name": "stow",
+      "deb": "stow",
+      "rpm": "stow",
+      "pkgbuild": "stow",
+      "nix": "stow",
+      "ebuild": "app-admin/stow"
+    },
+    {
+      "name": "tcpdump",
+      "deb": "tcpdump",
+      "rpm": "tcpdump",
+      "pkgbuild": "tcpdump",
+      "nix": "tcpdump",
+      "ebuild": "net-analyzer/tcpdump"
+    },
+    {
+      "name": "tig",
+      "deb": "tig",
+      "rpm": "tig",
+      "pkgbuild": "tig",
+      "nix": "tig",
+      "ebuild": "dev-vcs/tig"
+    },
+    {
+      "name": "trash-cli",
+      "deb": "trash-cli",
+      "rpm": "trash-cli",
+      "pkgbuild": "trash-cli",
+      "nix": "trash-cli",
+      "ebuild": "app-misc/trash-cli"
+    },
+    {
+      "name": "unison",
+      "deb": "meta-unison",
+      "rpm": "unison",
+      "pkgbuild": "unison",
+      "nix": "unison",
+      "ebuild": "net-misc/unison"
+    },
+    {
+      "name": "w3m",
+      "deb": "w3m",
+      "rpm": "w3m",
+      "pkgbuild": "w3m",
+      "nix": "w3m",
+      "ebuild": "www-client/w3m"
+    },
+    {
+      "name": "hugo",
+      "deb": "hugo",
+      "rpm": "hugo",
+      "pkgbuild": "hugo",
+      "nix": "hugo",
+      "ebuild": "www-apps/hugo"
+    },
+    {
+      "name": "ncmpc",
+      "deb": "ncmpc",
+      "rpm": "ncmpc",
+      "pkgbuild": "ncmpc",
+      "nix": "ncmpc",
+      "ebuild": "media-sound/ncmpc"
+    },
+    {
+      "name": "ncmpcpp",
+      "deb": "ncmpcpp",
+      "rpm": "ncmpcpp",
+      "pkgbuild": "ncmpcpp",
+      "nix": "ncmpcpp",
+      "ebuild": "media-sound/ncmpcpp"
+    }
+  ]
+}

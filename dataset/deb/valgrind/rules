@@ -1,0 +1,46 @@
+#!/usr/bin/make -f
+
+# valgrind uses -fno-stack-protector
+export DEB_BUILD_MAINT_OPTIONS := hardening=-stackprotector,-stackprotectorstrong
+
+include /usr/share/dpkg/architecture.mk
+
+CFLAGS   = $(shell dpkg-buildflags --get CFLAGS)
+CFLAGS  += $(shell dpkg-buildflags --get CPPFLAGS)
+CFLAGS  += "-I/usr/include/$(DEB_HOST_MULTIARCH)"   # fixes #676029
+LDFLAGS  = $(shell dpkg-buildflags --get LDFLAGS)
+
+%:
+	dh $@ --with=autoreconf
+
+override_dh_auto_configure:
+	dh_auto_configure -- --enable-tls CFLAGS="$(CFLAGS)" LDFLAGS="$(LDFLAGS)"
+
+override_dh_auto_test:
+	: # do nothing for now
+
+override_dh_auto_build:
+	dh_auto_build
+	$(MAKE) -C docs FAQ.txt
+	$(MAKE) -C docs html-docs
+	$(MAKE) -C docs man-pages
+
+override_dh_shlibdeps:
+	dh_shlibdeps -Xdebian/valgrind/usr/lib/$(DEB_HOST_MULTIARCH)/valgrind/getoff-x86-linux # fixes #762386
+
+override_dh_strip:
+	dh_strip --dbg-package=valgrind-dbg
+
+override_dh_dwz:
+	: # do nothing for now
+
+target=$(CURDIR)/debian/valgrind
+override_dh_install:
+	dh_install -pvalgrind -Xlibmpiwrap
+	dh_install --remaining-packages
+	# valgrind script
+	mv -f $(target)/usr/bin/valgrind $(target)/usr/bin/valgrind.bin
+	mv -f ${target}/usr/bin/valgrind.sh $(target)/usr/bin/valgrind
+
+override_dh_installchangelogs:
+	dh_installchangelogs NEWS

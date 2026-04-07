@@ -1,0 +1,6 @@
+FROM fedora:latest
+
+RUN dnf install -y @development-tools rpm-build make bash git mock rpmlint && \
+    dnf clean all
+
+WORKDIR /app

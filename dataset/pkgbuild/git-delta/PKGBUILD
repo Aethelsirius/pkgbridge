@@ -1,0 +1,81 @@
+# Maintainer: George Rawlinson <grawlinson@archlinux.org>
+# Maintainer: Caleb Maclennan <caleb@alerque.com>
+# Contributor: Kr1ss $(echo \<kr1ss+x-yandex+com\>|sed s/\+/./g\;s/\-/@/)
+# Contributor: ccorn
+
+pkgname=git-delta
+pkgver=0.19.2
+pkgrel=1
+pkgdesc='Syntax-highlighting pager for git and diff output'
+arch=(x86_64)
+url='https://dandavison.github.io/delta/'
+license=(MIT)
+depends=(
+  glibc
+  libgcc
+  libgit2
+  oniguruma
+  zlib
+)
+makedepends=(
+  git
+  rust
+)
+source=("$pkgname::git+https://github.com/dandavison/delta#tag=$pkgver")
+sha512sums=('977037b5c4360803278fab48c2202eb6bcc3bed00c16abd44cfc3102fec758562d45c5548af75e83a0f4ed60fb4fa8223b1d6e1bd01c7eddaf6c4bef889d153e')
+b2sums=('51c24db48430423e1f5bda0bffa05b5e469c9ff1e1277af1a754afcf06d31759982b60631dc69a19f59c02d5799a819abbb63d6ecbd2edf40fee8ca2e58132e4')
+
+prepare() {
+  cd "$pkgname"
+
+  # download dependencies
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd "$pkgname"
+
+  # https://archlinux.org/todo/lto-fat-objects/
+  CFLAGS+=' -ffat-lto-objects'
+
+  export RUSTONIG_DYNAMIC_LIBONIG=1
+
+  # binary
+  cargo build --frozen --release --all-features
+
+  # generate shell completions
+  for shell in bash elvish fish zsh; do
+    target/release/delta --generate-completion="$shell" > "${shell}-completion"
+  done
+}
+
+check() {
+  cd "$pkgname"
+  # some tests hang for 60+ seconds, find out why
+  # took my machine ~ 470 seconds
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "$pkgname"
+
+  # binary
+  local _bin=target/release/delta
+  install -vDm755 -t "$pkgdir/usr/bin/" $_bin
+
+  # license
+  install -vDm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE
+
+  # shell completions
+  install -vDm644 bash-completion \
+    "$pkgdir/usr/share/bash-completion/completions/delta"
+  install -vDm644 elvish-completion \
+    "$pkgdir/usr/share/elvish/lib/delta.elv"
+  install -vDm644 fish-completion \
+    "$pkgdir/usr/share/fish/vendor_completions.d/delta.fish"
+  install -vDm644 zsh-completion \
+    "$pkgdir/usr/share/zsh/site-functions/_delta"
+
+  # documentation
+  install -vDm644 -t "$pkgdir/usr/share/doc/$pkgname" README.md
+}

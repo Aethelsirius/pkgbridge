@@ -1,0 +1,40 @@
+# Maintainer: Johannes Löthberg <johannes@kyriasis.com>
+# Maintainer: Robin Candau <antiz@archlinux.org>
+# Contributor: Daniel Wallace <danielwallace at gtmanfred dot com>
+# Contributor: Sergej Pupykin <pupykin.s+arch@gmail.com>
+# Contributor: ML <neldoreth>
+
+pkgname=zathura
+pkgver=2026.03.27
+pkgrel=1
+pkgdesc="Minimalistic document viewer"
+url="https://pwmt.org/projects/zathura/"
+arch=('x86_64')
+license=('Zlib')
+depends=('girara' 'sqlite' 'desktop-file-utils' 'file' 'libsynctex' 'libseccomp' 'gtk3' 'glib2' 'json-glib')
+makedepends=('appstream' 'python-sphinx' 'texlive-bin' 'meson' 'ninja')
+checkdepends=('xorg-server-xvfb' 'weston')
+optdepends=('zathura-djvu: DjVu support'
+            'zathura-pdf-poppler: PDF support using Poppler'
+            'zathura-pdf-mupdf: PDF support using MuPDF'
+            'zathura-ps: PostScript support'
+            'zathura-cb: Comic book support')
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/pwmt/${pkgname}/archive/refs/tags/${pkgver}.tar.gz")
+sha512sums=('e3d045271b4c015ecc399cd945764f1883e45c127f4b9dda402c8bbf4cc9ddd38c4342c1a66a86b1b06ef3e7330c1773ff3cdbc7bd82e8243748413f1fb98d6c')
+
+build() {
+        cd "${pkgname}-${pkgver}"
+        arch-meson build
+        ninja -C build
+}
+
+check() {
+        cd "${pkgname}-${pkgver}"
+        ninja -C build test
+}
+
+package() {
+        cd "${pkgname}-${pkgver}"
+        DESTDIR="${pkgdir}" ninja -C build install
+        install -Dm 664 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

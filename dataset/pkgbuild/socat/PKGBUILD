@@ -1,0 +1,48 @@
+# Maintainer: Levente Polyak <anthraxx[at]archlinux[dot]org>
+# Contributor: Gaetan Bisson <bisson@archlinux.org>
+# Contributor: Juergen Hoetzel <juergen@archlinux.org>
+# Contributor: John Proctor <jproctor@prium.net>
+
+pkgname=socat
+pkgver=1.8.1.1
+pkgrel=1
+pkgdesc='Multipurpose relay'
+url='http://www.dest-unreach.org/socat/'
+license=('GPL-2.0-only')
+arch=('x86_64')
+depends=(
+  'glibc'
+  'openssl' 'libssl.so'
+  'readline' 'libreadline.so'
+)
+checkdepends=(
+  'bash'
+  'net-tools'
+  'procps-ng'
+)
+source=("http://www.dest-unreach.org/socat/download/${pkgname}-${pkgver}.tar.gz")
+sha256sums=('f68b602c80e94b4b7498d74ec408785536fe33534b39467977a82ab2f7f01ddb')
+b2sums=('62c9204f47e57cfa0e3065b7ad6d52d691a3ab51c660e83f9c74e992d1d8abb9f3495af7b29683d118cb807bd336f9491a57c41cf0cb1973f2664d3bc81a312a')
+
+build() {
+  cd "${pkgname}-${pkgver}"
+  ./configure \
+    --prefix=/usr \
+    --mandir=/usr/share/man \
+
+  make
+}
+
+check() {
+  cd "${pkgname}-${pkgver}"
+  # TODO: one of the tests always fails, but lets keep
+  # it for manual sanity check
+  make test||true
+}
+
+package() {
+  cd "${pkgname}-${pkgver}"
+  make DESTDIR="${pkgdir}" install
+}
+
+# vim: ts=2 sw=2 et:

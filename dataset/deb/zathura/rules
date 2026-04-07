@@ -1,0 +1,16 @@
+#!/usr/bin/make -f
+# -*- makefile -*-
+
+# Use all hardening flags for zathura
+export DEB_BUILD_MAINT_OPTIONS=hardening=+all
+# Disable check's timeout functionality
+export CK_DEFAULT_TIMEOUT=0
+
+%:
+	dh $@
+
+execute_before_dh_auto_build:
+	cd debian/dh && pod2man -c Debhelper -r '' dh_zathura dh_zathura.1
+
+override_dh_auto_test:
+	xvfb-run -a dh_auto_test

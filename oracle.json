@@ -1,0 +1,524 @@
+{
+  "packages": [
+    {
+      "name": "zoxide",
+      "test_command": "zoxide -h"
+    },
+    {
+      "name": "dust",
+      "test_command": "dust --help"
+    },
+    {
+      "name": "htop",
+      "test_command": "htop --help"
+    },
+    {
+      "name": "fzf",
+      "test_command": "fzf -h"
+    },
+    {
+      "name": "fd",
+      "test_command": "fd --help"
+    },
+    {
+      "name": "bat",
+      "test_command": "bat -h"
+    },
+    {
+      "name": "neovim",
+      "test_command": "nvim --help"
+    },
+    {
+      "name": "ripgrep",
+      "test_command": "rg -h"
+    },
+    {
+      "name": "tmux",
+      "test_command": "tmux -h"
+    },
+    {
+      "name": "eza",
+      "test_command": "eza --help"
+    },
+    {
+      "name": "just",
+      "test_command": "just -h"
+    },
+    {
+      "name": "atuin",
+      "test_command": "atuin -h"
+    },
+    {
+      "name": "asciinema",
+      "test_command": "asciinema -h"
+    },
+    {
+      "name": "diffstat",
+      "test_command": "diffstat -h"
+    },
+    {
+      "name": "pass",
+      "test_command": "pass --help"
+    },
+    {
+      "name": "rclone",
+      "test_command": "rclone -h"
+    },
+    {
+      "name": "micro",
+      "test_command": "micro -h"
+    },
+    {
+      "name": "autojump",
+      "test_command": "autojump -h"
+    },
+    {
+      "name": "pgcli",
+      "test_command": "pgcli --help"
+    },
+    {
+      "name": "ranger",
+      "test_command": "ranger -h"
+    },
+    {
+      "name": "sccache",
+      "test_command": "sccache -h"
+    },
+    {
+      "name": "evince",
+      "test_command": "evince -h"
+    },
+    {
+      "name": "calcurse",
+      "test_command": "calcurse -h"
+    },
+    {
+      "name": "entr",
+      "test_command": "entr 2>&1"
+    },
+    {
+      "name": "stow",
+      "test_command": "stow -h"
+    },
+    {
+      "name": "lsd",
+      "test_command": "lsd --help"
+    },
+    {
+      "name": "restic",
+      "test_command": "restic -h"
+    },
+    {
+      "name": "pre-commit",
+      "test_command": "pre-commit -h"
+    },
+    {
+      "name": "hwinfo",
+      "test_command": "hwinfo -h"
+    },
+    {
+      "name": "pigz",
+      "test_command": "pigz -h"
+    },
+    {
+      "name": "w3m",
+      "test_command": "w3m -help"
+    },
+    {
+      "name": "mutt",
+      "test_command": "mutt -h"
+    },
+    {
+      "name": "lsof",
+      "test_command": "lsof -h"
+    },
+    {
+      "name": "iperf3",
+      "test_command": "iperf3 -h"
+    },
+    {
+      "name": "progress",
+      "test_command": "progress -h"
+    },
+    {
+      "name": "iotop-c",
+      "test_command": "iotop -h"
+    },
+    {
+      "name": "mediainfo",
+      "test_command": "mediainfo -h"
+    },
+    {
+      "name": "glances",
+      "test_command": "glances -h"
+    },
+    {
+      "name": "git-delta",
+      "test_command": "delta -h"
+    },
+    {
+      "name": "beets",
+      "test_command": "beet -h"
+    },
+    {
+      "name": "clamav",
+      "test_command": "clamscan -h"
+    },
+    {
+      "name": "trash-cli",
+      "test_command": "trash -h"
+    },
+    {
+      "name": "mtr",
+      "test_command": "mtr -h"
+    },
+    {
+      "name": "nethogs",
+      "test_command": "nethogs -h"
+    },
+    {
+      "name": "lnav",
+      "test_command": "lnav -h"
+    },
+    {
+      "name": "hunspell",
+      "test_command": "hunspell -h"
+    },
+    {
+      "name": "pandoc",
+      "test_command": "pandoc -h"
+    },
+    {
+      "name": "most",
+      "test_command": "most -h"
+    },
+    {
+      "name": "plocate",
+      "test_command": "plocate -h"
+    },
+    {
+      "name": "mosh",
+      "test_command": "mosh -h"
+    },
+    {
+      "name": "nnn",
+      "test_command": "nnn -h"
+    },
+    {
+      "name": "ncdu",
+      "test_command": "ncdu -h"
+    },
+    {
+      "name": "procs",
+      "test_command": "procs -h"
+    },
+    {
+      "name": "chafa",
+      "test_command": "chafa -h"
+    },
+    {
+      "name": "pv",
+      "test_command": "pv -h"
+    },
+    {
+      "name": "httpie",
+      "test_command": "http -h"
+    },
+    {
+      "name": "tcpdump",
+      "test_command": "tcpdump -h"
+    },
+    {
+      "name": "hyperfine",
+      "test_command": "hyperfine -h"
+    },
+    {
+      "name": "duf",
+      "test_command": "duf -h"
+    },
+    {
+      "name": "socat",
+      "test_command": "socat -h"
+    },
+    {
+      "name": "lynx",
+      "test_command": "lynx --help"
+    },
+    {
+      "name": "fdupes",
+      "test_command": "fdupes -h"
+    },
+    {
+      "name": "ipmitool",
+      "test_command": "ipmitool -h"
+    },
+    {
+      "name": "irssi",
+      "test_command": "irssi --help"
+    },
+    {
+      "name": "syncthing",
+      "test_command": "syncthing -h"
+    },
+    {
+      "name": "yamllint",
+      "test_command": "yamllint -h"
+    },
+    {
+      "name": "lftp",
+      "test_command": "lftp -h"
+    },
+    {
+      "name": "ncmpc",
+      "test_command": "ncmpc --help"
+    },
+    {
+      "name": "podman",
+      "test_command": "podman -h"
+    },
+    {
+      "name": "lzip",
+      "test_command": "lzip -h"
+    },
+    {
+      "name": "fswatch",
+      "test_command": "fswatch -h"
+    },
+    {
+      "name": "elinks",
+      "test_command": "elinks -h"
+    },
+    {
+      "name": "gnuplot",
+      "test_command": "gnuplot -h"
+    },
+    {
+      "name": "ffmpeg",
+      "test_command": "ffmpeg -h"
+    },
+    {
+      "name": "ccache",
+      "test_command": "ccache -h"
+    },
+    {
+      "name": "git-lfs",
+      "test_command": "git-lfs --help"
+    },
+    {
+      "name": "keychain",
+      "test_command": "keychain -h"
+    },
+    {
+      "name": "nmap",
+      "test_command": "nmap -h"
+    },
+    {
+      "name": "tig",
+      "test_command": "tig -h"
+    },
+    {
+      "name": "aria2",
+      "test_command": "aria2c -h"
+    },
+    {
+      "name": "unison",
+      "test_command": "unison -help"
+    },
+    {
+      "name": "valgrind",
+      "test_command": "valgrind -h"
+    },
+    {
+      "name": "strace",
+      "test_command": "strace -h"
+    },
+    {
+      "name": "fastfetch",
+      "test_command": "fastfetch -h"
+    },
+    {
+      "name": "sox",
+      "test_command": "sox -h"
+    },
+    {
+      "name": "zsh",
+      "test_command": "zsh --help"
+    },
+    {
+      "name": "grc",
+      "test_command": "grc -h"
+    },
+    {
+      "name": "bmon",
+      "test_command": "bmon -h"
+    },
+    {
+      "name": "sshpass",
+      "test_command": "sshpass -h"
+    },
+    {
+      "name": "mpc",
+      "test_command": "mpc help"
+    },
+    {
+      "name": "btop",
+      "test_command": "btop -h"
+    },
+    {
+      "name": "cscope",
+      "test_command": "cscope -h"
+    },
+    {
+      "name": "fish",
+      "test_command": "fish -c 'echo hello'"
+    },
+    {
+      "name": "jq",
+      "test_command": "jq -h"
+    },
+    {
+      "name": "age",
+      "test_command": "age -h"
+    },
+    {
+      "name": "hugo",
+      "test_command": "hugo -h"
+    },
+    {
+      "name": "ccze",
+      "test_command": "ccze --help"
+    },
+    {
+      "name": "gh",
+      "test_command": "gh -h"
+    },
+    {
+      "name": "sysstat",
+      "test_command": "iostat --help"
+    },
+    {
+      "name": "khard",
+      "test_command": "khard -h"
+    },
+    {
+      "name": "jdupes",
+      "test_command": "jdupes -h"
+    },
+    {
+      "name": "ncmpcpp",
+      "test_command": "ncmpcpp --help"
+    },
+    {
+      "name": "cabextract",
+      "test_command": "cabextract -h"
+    },
+    {
+      "name": "isync",
+      "test_command": "mbsync -h"
+    },
+    {
+      "name": "powertop",
+      "test_command": "powertop -h"
+    },
+    {
+      "name": "screenfetch",
+      "test_command": "screenfetch -h"
+    },
+    {
+      "name": "shellcheck",
+      "test_command": "shellcheck --help"
+    },
+    {
+      "name": "pinfo",
+      "test_command": "pinfo -h"
+    },
+    {
+      "name": "cloc",
+      "test_command": "cloc --help"
+    },
+    {
+      "name": "parallel",
+      "test_command": "parallel -h"
+    },
+    {
+      "name": "vifm",
+      "test_command": "vifm -h"
+    },
+    {
+      "name": "colordiff",
+      "test_command": "colordiff --help"
+    },
+    {
+      "name": "iftop",
+      "test_command": "iftop -h"
+    },
+    {
+      "name": "helm",
+      "test_command": "helm -h"
+    },
+    {
+      "name": "lm-sensors",
+      "test_command": "sensors -h"
+    },
+    {
+      "name": "lzop",
+      "test_command": "lzop -h"
+    },
+    {
+      "name": "yq",
+      "test_command": "yq -h"
+    },
+    {
+      "name": "i2c-tools",
+      "test_command": "i2cdetect -h"
+    },
+    {
+      "name": "qbittorrent",
+      "test_command": "qbittorrent -h"
+    },
+    {
+      "name": "kitty",
+      "test_command": "kitty -h | cat"
+    },
+    {
+      "name": "vlc",
+      "test_command": "vlc -h"
+    },
+    {
+      "name": "zathura",
+      "test_command": "zathura -h"
+    },
+    {
+      "name": "gimp",
+      "test_command": "gimp -h"
+    },
+    {
+      "name": "thunderbird",
+      "test_command": "thunderbird -h"
+    },
+    {
+      "name": "alacritty",
+      "test_command": "alacritty -h"
+    },
+    {
+      "name": "borg",
+      "test_command": "borg -h"
+    },
+    {
+      "name": "obs-studio",
+      "test_command": "obs -h"
+    },
+    {
+      "name": "inkscape",
+      "test_command": "inkscape --help"
+    },
+    {
+      "name": "calibre",
+      "test_command": "calibre -h"
+    },
+    {
+      "name": "geary",
+      "test_command": "geary -h"
+    }
+  ]
+}

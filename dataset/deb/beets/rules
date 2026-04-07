@@ -1,0 +1,14 @@
+#!/usr/bin/make -f
+
+export PYBUILD_INSTALL_ARGS=--install-lib=/usr/share/beets/ --install-scripts=/usr/share/beets/
+export LC_ALL=C.UTF-8
+
+%:
+	dh $@ --with python3,sphinxdoc --buildsystem=pybuild
+
+override_dh_auto_build:
+	dh_auto_build
+	PYTHONPATH=$(CURDIR) $(MAKE) -C docs html man
+
+override_dh_installchangelogs:
+	dh_installchangelogs docs/changelog.rst

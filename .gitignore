@@ -1,0 +1,7 @@
+**/__pycache__/
+.venv/
+input/
+output/
+completed/
+repos/
+results.log

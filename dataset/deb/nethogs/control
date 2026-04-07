@@ -1,0 +1,15 @@
+Source: nethogs
+Section: net
+Priority: optional
+Maintainer: Paulo Roberto Alves de Oliveira (aka kretcheu) <kretcheu@gmail.com>
+Build-Depends: debhelper (>= 9), libncurses5-dev, libpcap0.8-dev
+Standards-Version: 3.9.8
+Homepage: https://github.com/raboof/nethogs
+
+Package: nethogs
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Net top tool grouping bandwidth per process
+ NetHogs is a small 'net top' tool. Instead of breaking the traffic down per
+ protocol or per subnet, like most tools do, it groups bandwidth by process.
+ NetHogs does not rely on a special kernel module to be loaded.

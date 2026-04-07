@@ -1,0 +1,12 @@
+FROM docker.io/gentoo/stage3:latest
+
+COPY --from=docker.io/gentoo/portage:latest /var/db/repos/gentoo /var/db/repos/gentoo
+
+RUN emerge --quiet-build \
+    sys-devel/gcc \
+    dev-lang/rust \
+    dev-lang/go \
+    dev-build/cmake \
+    dev-util/pkgconf
+
+WORKDIR /app

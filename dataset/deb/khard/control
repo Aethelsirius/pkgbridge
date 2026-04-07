@@ -1,0 +1,40 @@
+Source: khard
+Maintainer: Python Applications Packaging Team <python-apps-team@lists.alioth.debian.org>
+Uploaders: Félix Sipma <felix+debian@gueux.org>
+Priority: optional
+Section: utils
+Build-Depends: debhelper-compat (= 12),
+ dh-python,
+ python3-all,
+ python3-setuptools,
+ python3-setuptools-scm,
+ python3-astroid,
+ python3-atomicwrites,
+ python3-configobj,
+ python3-pygments,
+ python3-ruamel.yaml,
+ python3-sphinx,
+ python3-sphinx-autoapi,
+ python3-sphinx-autodoc-typehints,
+ python3-unidecode,
+ python3-vobject,
+ sphinx-common
+Standards-Version: 4.5.0
+Homepage: https://github.com/scheibler/khard
+Vcs-Git: https://salsa.debian.org/python-team/applications/khard.git
+Vcs-Browser: https://salsa.debian.org/python-team/applications/khard
+
+Package: khard
+Architecture: all
+Section: misc
+Depends: ${misc:Depends},
+ ${python3:Depends},
+ python3-distutils
+Suggests: vdirsyncer, libjs-jquery, libjs-underscore
+Description: address book for the Linux console
+ Khard is an address book for the Linux console. It creates, reads, modifies
+ and removes carddav address book entries at your local machine. Khard is also
+ compatible to the email clients mutt and alot and the SIP client twinkle.
+ .
+ One might want to install vdirsyncer to synchronize local address books with a
+ carddav server.

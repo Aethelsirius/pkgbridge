@@ -1,0 +1,25 @@
+Source: httpie
+Section: web
+Priority: optional
+Maintainer: Bartosz Fenski <fenio@debian.org>
+Build-Depends: debhelper (>= 13.0.0),
+               dh-python,
+               python3-setuptools,
+               python3-pygments,
+               python3-requests (>= 2.5.2),
+               python3-pkg-resources,
+               python3-all,
+               python3-docutils
+Standards-Version: 4.5.0
+Homepage: https://httpie.org
+
+Package: httpie
+Architecture: all
+Depends: ${shlibs:Depends}, ${misc:Depends}, ${python3:Depends}
+Description: CLI, cURL-like tool for humans
+ HTTPie is a CLI HTTP utility that makes CLI interaction with HTTP-based 
+ services as human-friendly as possible.
+ .
+ HTTPie does so by providing an http command that allows for issuing 
+ arbitrary HTTP requests using a simple and natural syntax and 
+ displaying colorized responses.

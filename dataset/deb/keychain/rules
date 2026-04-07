@@ -1,0 +1,8 @@
+#!/usr/bin/make -f
+
+override_dh_installchangelogs:
+	dh_installchangelogs -X ChangeLog
+	install -m 644 ChangeLog debian/keychain/usr/share/doc/keychain/NEWS
+
+%:
+	dh $@

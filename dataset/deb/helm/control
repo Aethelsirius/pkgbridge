@@ -1,0 +1,41 @@
+Source: helm
+Section: lisp
+Priority: optional
+Maintainer: Debian Emacsen team <debian-emacsen@lists.debian.org>
+Uploaders: Sean Whitton <spwhitton@spwhitton.name>
+Build-Depends: debhelper (>= 10), dh-elpa (>= 0.0.18)
+Standards-Version: 4.1.1
+Homepage: https://emacs-helm.github.io/helm/
+Vcs-Git: https://salsa.debian.org/emacsen-team/helm.git/
+Vcs-Browser: https://salsa.debian.org/emacsen-team/helm
+
+Package: elpa-helm-core
+Architecture: all
+Depends: ${elpa:Depends}, ${misc:Depends},
+ emacsen-common (>= 2.0.8)
+Recommends: emacs (>= 46.0)
+Suggests: elpa-async
+Enhances: emacs, emacs24, emacs25
+Description: Emacs Helm library files
+ This package provides library Emacs Lisp files used by the elpa-helm
+ package, and by Emacs Lisp addons that depend on Helm.
+ .
+ Please see the description & documentation for the elpa-helm package
+ for more information.
+
+Package: elpa-helm
+Architecture: all
+Depends: ${elpa:Depends}, ${misc:Depends},
+ emacsen-common (>= 2.0.8)
+Recommends: emacs (>= 46.0)
+Suggests: elpa-async, elpa-helm-org
+Enhances: emacs, emacs24, emacs25
+Description: Emacs incremental completion and selection narrowing framework
+ Helm is incremental completion and selection narrowing framework for
+ Emacs. It will help steer you in the right direction when you're
+ looking for stuff in Emacs (like buffers, files, etc).
+ .
+ Helm is a fork of anything.el originally written by Tamas Patrovic and
+ can be considered to be its successor. Helm sets out to clean up the
+ legacy code in anything.el and provide a cleaner, leaner and more
+ modular tool, that's not tied in the trap of backward compatibility.

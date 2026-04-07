@@ -1,0 +1,21 @@
+Source: asciinema
+Section: utils
+Priority: optional
+Maintainer: Josue Ortega <josue@debian.org>
+Build-Depends: debhelper-compat (= 13), python3-setuptools, dh-python, python3-all, python3-nose
+Rules-Requires-Root: no
+Standards-Version: 4.5.1
+Vcs-Browser: https://salsa.debian.org/debian/asciinema
+Vcs-Git: https://salsa.debian.org/debian/asciinema.git
+Homepage: https://asciinema.org
+
+Package: asciinema
+Architecture: all
+Depends: ${python3:Depends}, ${misc:Depends}, python3-pkg-resources
+Recommends: ${python3:Recommends}
+Description: Record and share your terminal sessions, the right way
+ Forget screen recording apps and blurry video. Enjoy a lightweight,
+ purely text based approach to terminal recording.
+ .
+ This package provides a command line recorder for asciinema.org service
+ or other instance of asciinema server.

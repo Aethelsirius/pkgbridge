@@ -1,0 +1,9 @@
+FROM docker.io/library/archlinux:latest
+
+RUN pacman -Syu --noconfirm base-devel bash shellcheck namcap git && \
+    pacman -Scc --noconfirm && \
+    useradd -m -G wheel builder && \
+    echo '%wheel ALL=(ALL:ALL) NOPASSWD: ALL' >> /etc/sudoers
+
+WORKDIR /app
+USER builder

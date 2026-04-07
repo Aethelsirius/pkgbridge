@@ -1,0 +1,355 @@
+# Maintainer: Levente Polyak <anthraxx[at]archlinux[dot]org>
+# Contributor: Jan Alexander Steffens (heftig) <jan.steffens@gmail.com>
+# Contributor: Ionut Biru <ibiru@archlinux.org>
+# Contributor: Alexander Baldeck <alexander@archlinux.org>
+# Contributor: Dale Blount <dale@archlinux.org>
+# Contributor: Anders Bostrom <anders.bostrom@home.se>
+
+pkgbase=thunderbird
+pkgname=(thunderbird)
+pkgver=149.0.1
+pkgrel=1
+pkgdesc='Standalone mail and news reader from mozilla.org'
+url='https://www.thunderbird.net/'
+arch=(x86_64)
+license=('MPL-2.0' 'GPL-2.0-only' 'LGPL-2.1-only')
+depends=(
+  glibc
+  gtk3 libgdk-3.so libgtk-3.so
+  mime-types
+  dbus libdbus-1.so
+  dbus-glib
+  alsa-lib
+  nss
+  hunspell
+  sqlite
+  ttf-font
+  libvpx libvpx.so
+  zlib
+  bzip2 libbz2.so
+  botan
+  libwebp libwebp.so libwebpdemux.so
+  libevent
+  libjpeg-turbo
+  libffi libffi.so
+  nspr
+  gcc-libs
+  libx11
+  libxrender
+  libxfixes
+  libxext
+  libxcomposite
+  libxdamage
+  pango libpango-1.0.so
+  cairo
+  gdk-pixbuf2
+  freetype2 libfreetype.so
+  fontconfig libfontconfig.so
+  glib2 libglib-2.0.so
+  pixman libpixman-1.so
+  gnupg
+  json-c
+  libcanberra
+  ffmpeg
+  # icu libicui18n.so libicuuc.so
+)
+makedepends=(
+  unzip zip diffutils python nasm mesa libpulse libice libsm
+  rust clang llvm cbindgen nodejs lld
+  gawk perl findutils libotr wasi-compiler-rt wasi-libc wasi-libc++ wasi-libc++abi
+)
+options=(!emptydirs !makeflags !lto)
+source=(https://archive.mozilla.org/pub/thunderbird/releases/${pkgver}/source/thunderbird-${pkgver}.source.tar.xz{,.asc}
+        0024-bgo-969412-glibc-2.43.patch
+        clang22-wasm32-wasip1.patch
+        vendor-prefs.js
+        distribution.ini
+        mozconfig.cfg
+        metainfo.patch
+        org.mozilla.Thunderbird.desktop
+        missing-include.patch
+)
+validpgpkeys=(
+  14F26682D0916CDD81E37B6D61B7B526D98F0353 # Mozilla Software Releases <release@mozilla.com>
+  4360FE2109C49763186F8E21EBE41E90F6F12F6D # Mozilla Software Releases <release@mozilla.com>
+)
+
+# Google API keys (see http://www.chromium.org/developers/how-tos/api-keys)
+# Note: These are for Arch Linux use ONLY. For your own distribution, please
+# get your own set of keys. Feel free to contact foutrelis@archlinux.org for
+# more information.
+_google_api_key=AIzaSyDwr302FpOSkGRpLlUpPThNTDPbXcIn_FM
+
+# Mozilla API keys (see https://location.services.mozilla.com/api)
+# Note: These are for Arch Linux use ONLY. For your own distribution, please
+# get your own set of keys. Feel free to contact heftig@archlinux.org for
+# more information.
+_mozilla_api_key=16674381-f021-49de-8622-3021c5942aff
+
+prepare() {
+  cd $pkgname-$pkgver
+
+  echo "${noextract[@]}"
+
+  local src
+  for src in "${source[@]}"; do
+    src="${src%%::*}"
+    src="${src##*/}"
+    [[ $src = *.patch ]] || continue
+    echo "Applying patch $src..."
+    patch -Np1 < "../$src"
+  done
+  sed -e 's|73114a5c28472e77082ad259113ffafb418ed602c1741f26da3e10278b0bf93e|a88d6cc10ec1322b53a8f4c782b5133135ace0fdfcf03d1624b768788e17be0f|' \
+    -i third_party/rust/mp4parse/.cargo-checksum.json
+  sed -e 's|880c982df0843cbdff38b9f9c3829a2d863a224e4de2260c41c3ac69e9148ad4|239b3e4d20498f69ed5f94481ed932340bd58cb485b26c35b09517f249d20d11|' \
+    -i third_party/rust/bindgen/.cargo-checksum.json
+  # Clear cargo checksums for glslopt - the glibc-2.43 patch modifies files in both
+  # third_party and comm/third_party copies; clearing is simpler than computing exact hashes
+  sed -i -e 's/\("files":{\)[^}]*/\1/' \
+    third_party/rust/glslopt/.cargo-checksum.json
+  sed -i -e 's/\("files":{\)[^}]*/\1/' \
+    comm/third_party/rust/glslopt/.cargo-checksum.json
+
+  # Make icon transparent
+  sed -i '/^<rect/d' comm/mail/branding/thunderbird/TB-symbolic.svg
+
+  # Set BOTAN_VERSION from system-botan
+  _botan_ver=$(pkg-config --modversion botan-3)
+  sed -i "s|crypto_backend_version = CONFIG\[\"BOTAN_VERSION\"\]|crypto_backend_version = CONFIG[\"BOTAN_VERSION\"] or \"${_botan_ver}\"|" \
+    comm/third_party/rnp/moz.build
+
+  printf "%s" "$_google_api_key" >google-api-key
+  printf "%s" "$_mozilla_api_key" >mozilla-api-key
+  cp ../mozconfig.cfg .mozconfig
+  sed "s|@PWD@|${PWD@Q}|g" -i .mozconfig
+}
+
+build() {
+  cd $pkgname-$pkgver
+  if [[ -n "${SOURCE_DATE_EPOCH}" ]]; then
+    export MOZ_BUILD_DATE=$(date --date "@${SOURCE_DATE_EPOCH}" "+%Y%m%d%H%M%S")
+  fi
+  export MACH_BUILD_PYTHON_NATIVE_PACKAGE_SOURCE=none
+  export MOZBUILD_STATE_PATH="${srcdir}/mozbuild"
+  export MOZ_NOSPAM=1
+
+  # Set remoting name to fix the missing wayland icon
+  export MOZ_APP_REMOTINGNAME=org.mozilla.Thunderbird
+
+  # malloc_usable_size is used in various parts of the codebase
+  CFLAGS="${CFLAGS/_FORTIFY_SOURCE=3/_FORTIFY_SOURCE=2}"
+  CFLAGS="${CFLAGS/-fexceptions/}"
+  CXXFLAGS="${CXXFLAGS/_FORTIFY_SOURCE=3/_FORTIFY_SOURCE=2}"
+  CXXFLAGS="${CXXFLAGS/-fexceptions/}"
+
+  ./mach configure
+  ./mach build
+}
+
+package_thunderbird() {
+  optdepends=(
+    'hunspell-en_us: Spell checking, American English'
+    'libotr: OTR support for active one-to-one chats'
+    'libnotify: Notification integration'
+  )
+
+  cd $pkgname-$pkgver
+  DESTDIR="$pkgdir" ./mach install
+
+  install -Dm 644 ../vendor-prefs.js -t "$pkgdir/usr/lib/$pkgname/defaults/pref"
+  install -Dm 644 ../distribution.ini -t "$pkgdir/usr/lib/$pkgname/distribution"
+  install -Dm 644 ../org.mozilla.Thunderbird.desktop -t "$pkgdir/usr/share/applications"
+  install -Dm 644 comm/mail/branding/thunderbird/net.thunderbird.Thunderbird.appdata.xml \
+    "$pkgdir/usr/share/metainfo/net.thunderbird.Thunderbird.appdata.xml"
+
+  for i in 16 22 24 32 48 64 128 256; do
+    install -Dm644 comm/mail/branding/thunderbird/default${i}.png \
+      "$pkgdir/usr/share/icons/hicolor/${i}x${i}/apps/org.mozilla.Thunderbird.png"
+  done
+  install -Dm644 comm/mail/branding/thunderbird/TB-symbolic.svg \
+    "$pkgdir/usr/share/icons/hicolor/symbolic/apps/thunderbird-symbolic.svg"
+
+  # Use system-provided dictionaries
+  ln -Ts /usr/share/hunspell "$pkgdir/usr/lib/$pkgname/dictionaries"
+  ln -Ts /usr/share/hyphen "$pkgdir/usr/lib/$pkgname/hyphenation"
+
+  # Install a wrapper to avoid confusion about binary path
+  install -Dm755 /dev/stdin "$pkgdir/usr/bin/$pkgname" <<END
+#!/bin/sh
+exec /usr/lib/$pkgname/thunderbird "\$@"
+END
+
+  # Replace duplicate binary with wrapper
+  # https://bugzilla.mozilla.org/show_bug.cgi?id=658850
+  ln -srf "$pkgdir/usr/bin/$pkgname" \
+    "$pkgdir/usr/lib/$pkgname/thunderbird-bin"
+}
+
+_package_i18n() {
+  pkgdesc="$2 language pack for Thunderbird"
+  depends=("thunderbird>=$pkgver")
+  install -Dm644 thunderbird-i18n-$pkgver-$1.xpi \
+    "$pkgdir/usr/lib/thunderbird/extensions/langpack-$1@thunderbird.mozilla.org.xpi"
+}
+
+_languages=(
+  'af     "Afrikaans"'
+  'ar     "Arabic"'
+  'ast    "Asturian"'
+  'be     "Belarusian"'
+  'bg     "Bulgarian"'
+  'br     "Breton"'
+  'ca     "Catalan"'
+  'cak    "Kaqchikel"'
+  'cs     "Czech"'
+  'cy     "Welsh"'
+  'da     "Danish"'
+  'de     "German"'
+  'dsb    "Lower Sorbian"'
+  'el     "Greek"'
+  'en-GB  "English (British)"'
+  'en-US  "English (US)"'
+  'es-AR  "Spanish (Argentina)"'
+  'es-ES  "Spanish (Spain)"'
+  'et     "Estonian"'
+  'eu     "Basque"'
+  'fi     "Finnish"'
+  'fr     "French"'
+  'fy-NL  "Frisian"'
+  'ga-IE  "Irish"'
+  'gd     "Gaelic (Scotland)"'
+  'gl     "Galician"'
+  'he     "Hebrew"'
+  'hr     "Croatian"'
+  'hsb    "Upper Sorbian"'
+  'hu     "Hungarian"'
+  'hy-AM  "Armenian"'
+  'id     "Indonesian"'
+  'is     "Icelandic"'
+  'it     "Italian"'
+  'ja     "Japanese"'
+  'ka     "Georgian"'
+  'kab    "Kabyle"'
+  'kk     "Kazakh"'
+  'ko     "Korean"'
+  'lt     "Lithuanian"'
+  'ms     "Malay"'
+  'nb-NO  "Norwegian (Bokmål)"'
+  'nl     "Dutch"'
+  'nn-NO  "Norwegian (Nynorsk)"'
+  'pa-IN  "Punjabi (India)"'
+  'pl     "Polish"'
+  'pt-BR  "Portuguese (Brazilian)"'
+  'pt-PT  "Portuguese (Portugal)"'
+  'rm     "Romansh"'
+  'ro     "Romanian"'
+  'ru     "Russian"'
+  'sk     "Slovak"'
+  'sl     "Slovenian"'
+  'sq     "Albanian"'
+  'sr     "Serbian"'
+  'sv-SE  "Swedish"'
+  'th     "Thai"'
+  'tr     "Turkish"'
+  'uk     "Ukrainian"'
+  'uz     "Uzbek"'
+  'vi     "Vietnamese"'
+  'zh-CN  "Chinese (Simplified)"'
+  'zh-TW  "Chinese (Traditional)"'
+)
+_url=https://archive.mozilla.org/pub/thunderbird/releases/${pkgver}/linux-x86_64/xpi
+
+for _lang in "${_languages[@]}"; do
+  _locale=${_lang%% *}
+  _pkgname=thunderbird-i18n-${_locale,,}
+
+  pkgname+=($_pkgname)
+  source+=("thunderbird-i18n-$pkgver-$_locale.xpi::$_url/$_locale.xpi")
+  eval "package_$_pkgname() {
+    _package_i18n $_lang
+  }"
+done
+
+# Don't extract languages
+noextract=()
+for _src in "${source[@]%%::*}"; do
+    case "$_src" in 
+      *.xpi) noextract+=("$_src") ;;
+    esac
+done
+
+sha512sums=('32c499294bda80eed468fa49eda291865558a8633cb8d7a3ad3be76818b5f3f3b69658ca2590df90af40b80e29798175cbefa6b98f631447838ba658fa691a28'
+            'SKIP'
+            '470f37b6401c9a031d11b56ed94dacc3f3e36e86c27931c5924ec8c3ad8f9676970d7d29af8f288ac88081a2a785b088365412128076559e1ba4df1546026dc8'
+            'b7097f0d620be87047f6f11f152bd096dc144b1745fe30dc75db7d7050242c4178382f7e504cc10ad3545a3455174ca17a83fa3113443dffe660f28de006cb0e'
+            '6918c0de63deeddc6f53b9ba331390556c12e0d649cf54587dfaabb98b32d6a597b63cf02809c7c58b15501720455a724d527375a8fb9d757ccca57460320734'
+            '5cd3ac4c94ef6dcce72fba02bc18b771a2f67906ff795e0e3d71ce7db6d8a41165bd5443908470915bdbdb98dddd9cf3f837c4ba3a36413f55ec570e6efdbb9f'
+            'f528f2645c44648a8a42015923e51b8626616e2c66cc3ff870c27223002c802c15616e570d639f9c79b3affa4b7f9e9f2c42c780bbcb42a55bd87edafa8352c5'
+            '7e43b1f25827ddae615ad43fc1e11c6ba439d6c2049477dfe60e00188a70c0a76160c59a97cc01d1fd99c476f261c7cecb57628b5be48874be7cf991c22db290'
+            'fffeb73e2055408c5598439b0214b3cb3bb4e53dac3090b880a55f64afcbc56ba5d32d1187829a08ef06d592513d158ced1fde2f20e2f01e967b5fbd3b2fafd4'
+            '0736eadd278f034d3000dd0947ef75c2eff60fbba520931481984dfcdd83ca5cdfaa30257ad9b38ae82ab55d7fcf5b6025091a5618896c75f2a1ef461da3a5a5'
+            'ae62981a3c320456fc2691a09d462d6be3230fac48f8aa85aeb29238638e655c544e6a4227e8f29ce535a1d9daacae2cd13ad0b24ae1c4d761aabaf8af2530a1'
+            '6bcb6838c6ba10dadac3352b1968f4d93e0736d289c15c92682ca2e09410c233351f40261f70167739c2d7a1a9f28cc29e8bf3ff1f2a8f16eb6745e6ad05aa9e'
+            '2e5c986b0cbb18b3fc1c06f6eeaaa0060a082e44a3438f5822ba592a4101b670a5f261c967008565ee72fbec3c81a2de83458e2c1fb5c564264ed43d52b46b8f'
+            '81b7663e9b816500cf4c6948f68d6e4c63f5371768921118f97c73d6488307e12bb0943fb6765e127bb6e5ef64fc77b58a51fd5755a8eb3bbc27a212c5492aad'
+            '9727c8632afe3ad980cbcf94c4bb7071314962b24f5f9f2a4ad35aa2f6316fd938b379e499838c45fbf035c9517b513d73a169f3d066e8111211e52d9be59a80'
+            '04f77555db2e1a4277cfcf3d584d6e6c82b12749d993579165def38abf6036284a536e121dcf62e089fe1d9b1599e59779c4d49e7690f45268c9f760aa5b8be8'
+            '5b4beb41e2883f280b1b12e78607760186c2a08e0cef88fd19c3a07e163ad5c8afd62fa10746068be21e35e059063b44bc3428050d30e1a51e1b19e2ddcef450'
+            'ae2ca406c3d837e2c2fc6cdb15705ca935cba420a8b6be5e6537629cb3e249a8dbe09fea9c8334410279af051ed501424e6162ed9d172f33e2a3642d99a9ce4c'
+            '6cef9f746495215cd428b5ec001174fb54f416a038abcacd23eb9c5e794a1e0d063d748c13353edb36dce53bd652dbd0953c2b544c3dc3195fbc9a1f5775c11f'
+            '256844285e34a6340d5bf2c8ed20262bea0a5767d6ec1034a2227115d2a8337302148f9866e3645094aabc9afa2d87fc49f8ef03a8c8246d8706e5601e6c37f1'
+            'f9e9f435e2fc1ba92926edb9cdf32adc39b03e60cb9d92744ee567acb43c70091ae5d7448df49d13bf85700fc33b0171de9d34372904c207de4f79b2e6fb4e1d'
+            '643f197b115479d41be9fc4b08c1192c19307bf9c72f43cf7821c38ce6ea5fad7c477b299be08be6ba9defd1903b0ff69ced105a58c0930fbda245e8fa3c042e'
+            '3a8d69291b4ccea7071ac265d4175e26b5da43367761cb38bcfc2cc56d1d18591bee97d8cda02ba6d367f8db0d82705892a262fc91d6383d486bd3b5c61faac8'
+            'a986dcac2f4c9585246d1bcf24ccc02f306792a841cc75a8dd7bed67cfca6bd5cc3c353e5e7028f48924796b721bb062fe35c7ee67b4b49adb27978a6c564210'
+            'de5d6ba8d91ca8b6fb3060f8d24cd8eb65b0ceaf30e1dd75d525e1fbcac85fd0655016c9bcc7e6f2bed4b62076aa8f8e4e5b89546e48642ac1691d33eb2d3b5c'
+            'f7a1e30d0db216b8a3494dc63407c5be6389319735a14fa5c81507d11750bb6ab4c3319c25e6582b7c2b5b24d007a70e8878791578a813ca0ca9c70d50a21c43'
+            'b55ce73655bdfcfb40b8c903d73d52ea401673a185472cff4e2b435e45bce5086409ba76a08a469708a8ba5419386fc57f477f125ff209833ae2a168226f5262'
+            'd0644b458e64fd0b5ee4f4917beb74141c504b9a6d10dbea0280f15f70b7a0b3298adace1675132ed9fcf8866721a3c901dc00cdc6104580fed67a00e7740f7b'
+            '9ab5bd9d9606385ce90a5eb42431d64cb6e2811253a78275455f7e408c4d4920806b881d6549a80e39b361ac97aad141a316ff9eac2d65899baa7cd6b1538ac4'
+            'e4c787e2e12b6e23a858a5e1a6d34cbce81a1b18b4e7852c818a0339edd26e951a773b81b5a0a588e64ac2a8c3db3701002e1316b396948c58086fc96cb2d468'
+            'bb94c606603c77cd1d29b611fa6bb88c3d217b53b0464a93fbaca785b8dcddeab6177f1e00cb9f0a50a2aa7e40284512211765b453ccef0afde82a91e7a90e65'
+            '65d6eaa27d0f0b7c6f2932bf6e679541f97cd3471aec032f93fed88465d41d44aefe6a735686a22dd423504955cb653ee7857ed02fe93b1988c381b2f2927723'
+            'c66416445fadf027725ce8872d42cb7ce4cf5b47e772cdd84c6a9e214c63f6d3bbc69d57ca231a744e820ddf5310a8a2e6f335235e81be58fa1b880a3f2cbc49'
+            '87c4dba2118ec9d04c7cd977259ae047aa505306ab771150f062b657ee04598692eaf7396f6b7d8f203ad71b5d6a251974b969d640ac1c31f87eed2e091402c4'
+            '47d6a0701d1f6d59e64e2d816977e0ee364d277c9a15f4d25ce12e9d8defafe9db087a7bac3cb074442850828c2ef7f16d6adb487d354a07211458226a1628d5'
+            '82761831801fae2b35729eb30d189ffb8af1aa9cb6f0e91aab9854873179485308ba428ffa3ae4e7833ff0649592b3622f545dcf91f2c7ead9feac5da7077309'
+            'aeca086568956c4ee741ee189ad1fc62af58241a02d910b87bf1eb65a54d848e16cc41b1f3ac7dad061b82d91233e932787c5846195493fe0051da0db9bbacd7'
+            'aab28f5e2d31a8354441d586f80130604cf5cddf53c0593feca77670d9801d2f4dc3988aa4197f8af5d520b6e37368307f042d35cc7f33190c34f77dfa075382'
+            'de58f1d79ea284bac3b7f59bbc0db1301f29e730189603278ff855449a729dbfa96a40bc49a32516eda4d4046f301fec78b44967de06dbda03f849ada63717e5'
+            'cff09d023a821667cceb1c64ca465f13f347c80c78347578fc1512eb56978ec6600dd9c03e75fa7070eb96a80c71134f71d3543bf0ad4b15e2bea237b1c4e4e3'
+            '7cded88c23696ab8e7a9e30f809531ea2eca605f36520fb3bba5314bbdc46a538e77e5c9889941766f6debff1f2dd7227ba4adfbec2d8d40a67ac13ad5fca2e0'
+            'ac9e6e76a7729acee85065220a1614bcee0bb0e363cc4733322c1affc0695c7d2d79808f00785e0854179db9f57a29a0506f38f879a253c1c19bd2b3ebf1538f'
+            '5bbe63fd5a3cc9c6f3de8a1780a747ebc54698327ff6462517c1d5d2a0bf487aff82b760c1f056315b6059d2aa370ea83065e78cdc62a34ebe0590c9db710ec5'
+            '64e8bf904e6e239e0b0adfa808a861c30160a25c9997726a0fe137007dce8b7c27eca3a47348eaf098295edc4303dd9c7da4af63cbe99f6a192dc2edbf115dd8'
+            '5f0b1031e7ef2546bdfdda53a237b58cad493cd5d17d7fe4ae479a03b96af91e3d7993b65c0bf5fcf7518714c4dcf6a051758a3657ada0e3727b2e9acb4c58bb'
+            '6a0d640445cc6e82fd4eec1e584206702ff521dada8eb2527b53906f7b43c96ee645deeefd2d83f650017dea1bb2187b30ec6da6f773afc68b99417d803fb5d9'
+            'd66326035412ea2fd22793ee3c6517e8863f1ceeb0d0083279ed5f70cc40a747651913a1dbd19b17000575b1dde48827785f1bc387c620a8e227dadc1f36d066'
+            '0279d23c222319b58f979c79184838153bd20beef6a49c5f3dc79c979b992e334b4357fed8bdd70c96ae924ae55d5647d09f629b093d55feb272d81fdf247843'
+            '526545ec9281459e4af7b70de3bdd8fa520fe930dff70f3f8ae9cc79112d3b64ce6f0327ac661b693bae3fadab806ead8a32da48c7353ecd978b357b30a3482c'
+            'd4c27c764de9f845b0af80ac55ce0080a3f1a58da07f68c2dd9c8856b49f3fce5a33fbec72f6d31fb5ca4fa680590ca4ec53afd54dd786006f8ee95996da364d'
+            'e575231f9ce923c74e0723427f41a7d44b0b4215f68315c202950c6fb3209f71082b03ed55da9ca22b4be4233d3b1f83f19614686fa43b8a3f1fe0ad6d0669ed'
+            '721d54e59de64dfc8cd66f7934aef8820209f4d2b551fdc6116065fb1c54a1c13b1f94a1f6502c24476f1c83a5a53d97b744c9abb3ce396cd60cf60a03e1bf85'
+            '102703273d88668ea3aa2c38fa824605acf6eccfd08969c4f4b62a2dd6ad8917b9f4665470c66ea0e478954430d30f1ecf1a3c5dd521145d3718f69b7daf72f4'
+            'df1031032464ce89da624c0fddd6dc0c0b0f2be2a15142b31a9fec02ba3329de4a0e5e2def89a4a1d5c8f47e1f7318c3b7772375b9d451ca19367af435138c6a'
+            '730f0931e67aa27313c1509992a3e51805d373448f99eacdfb308d4f2e3383efc909f122f35fce986a8af6f364d0e96666b46b0a1d33af009b59008dda4db9fb'
+            'f917b40fd73f2fca648efd922925c784c299f132c57bb26e11c297501fc45e94bb18d6f3dcae01db0e3ecb5dbe1144318159ed3fb974ac9a763cca300c65334b'
+            '2b2727457964df424af8d7b51e7344c8e83a89348c749c6650a3808440e83b994140cd4d987e05c2467adefc6678f2ca8cead6db008787db6aae47dc04e0e7f4'
+            '4a4098d57895143a3864e0c7817edc30385bcc9b0380793de219f9155debee5da849dc58a66928277f60829692cbb7efff0785dd99267dd571d52da77bbf189c'
+            '744b661f4eac829854a24b9ca4f18e456ec6826f227e298ad87533051f7d4382be06019f4e86f8cccbf981c698a92d9257aa2ec8693b7d79ea7e884f59831b4b'
+            '9563160e46b84fb410b3c817a73ef58007088e333b1538e90309e57f1f41f8db1e5d43a7ab495bad78b21863fe05815ca2aa989c2acbfa9523778af1e35d920d'
+            'b78981090663bbd4a3ac41ae69426b450d1519238c4c78a16035d75ec024c56ad1e8bf64c8f8e2aeb333378bddddbff70d51fe163a1608b346a7f990d20f0c6b'
+            'f99cf0475afb18e7a088c20f4f666ffbbf5403ccd0465b4d49a049df9d0f100cb8c30852951acb62ab11bf1cf797f1fc12b1e79b5760428233b158243e22443c'
+            '844883e0e159dcc9554e9ecac1a22b1cb80d56b339045a5e766668bd231cdd21f8fde584e5adb4409338f629c1f65d6e83f7ce238e1157fd8045102523b9fe34'
+            '3677f8ba90f771690aecf4eb03764bace2fc063472ec65be33db572f7f243cf7ea78dc5c8756a1e643343e5146ec583a206fa3322b3c64e8d36afb2c2a2c38b1'
+            'e03d6fae896b2ddf461021cc5d6cc4f271fc93b6c26e68598538ebe188bd93d9d038876fd6d295fcecc5d63bf94aeb9e953bc6c528f09d973016f29380a1405d'
+            'f2c4f870d0bc224e8463760832b7336f51923cd70812559c5ce243d709b70be56c6b108585f4fd3f2473372732a2708666fa8cc7a24845a40101796982d8817f'
+            '0f6181c77ee090e9bce4473540bc04e18b007e48db21ca4162b285d4dc69babacbb3881391ce01450a3d2eec7a59c37031d19ba6af806c6bad510047c11b7deb'
+            '3f4515fb98b6b4713ad537a64b9ba866f6b48dc080d5afe077e9d93254a4f1c5c55e27814d586fd09f65da9105007d852f4e5ddc27e352c92f425f161f5a8f55'
+            '4a79f4e6cd29b1b91f0027896d095bc6885e82bb024e76b72a59eb78279d85486c69200c5d1dbe0340446eca9a61d3e63e58394526682c832057c86aaa05ad99'
+            'a6a91063f5dc2773de9bc3595db1297bcff41377490472604988f93b1d1d4088e7eec1ae38d5f4e0ee08db9e3a074aca0ab6ea637d27eac91464e6b41a06664a'
+            '9a728d73298b97dc445d7fb872074bcc33913cb7dd585ddf987345818e9265533467a76d91b7abf7f3bca70760caf3b4a7a5c834629674390725e3dc730d59f6'
+            'ddacc4496f5dd5f82a5941d70a1234cd93dee7d50eabf677529f06493d3099691e88a64b0e3201006dae3866750b689746ca8ad8a0696579c3eac42a8dbafb17'
+            'dfd19be346f6aabc803fdbe99dd481be4c0ae94f7f982950dd9598b92114ece4710bacaf1627c5b3635d52b80803e35b44223e955b681608ad2c862a97b9c28d')
+
+# vim:set sw=2 et:

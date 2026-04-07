@@ -1,0 +1,73 @@
+# Maintainer: Johannes Löthberg <johannes@kyriasis.com>
+# Maintainer: George Rawlinson <grawlinson@archlinux.org>
+# Contributor: Timothy Redaelli <timothy.redaelli@gmail.com>
+# Contributor: Vianney le Clément <vleclement AT gmail·com>
+# Contributor: Peter Simons <simons@cryp.to>
+
+pkgbase=parallel
+pkgname=(parallel parallel-docs)
+pkgver=20260322
+pkgrel=1
+pkgdesc='A shell tool for executing jobs in parallel'
+arch=(any)
+url='https://www.gnu.org/software/parallel/'
+license=(GPL-3.0-or-later)
+makedepends=(
+  git
+  perl
+  libreoffice-fresh
+  graphviz
+  jdk-openjdk
+  perl-pod2pdf
+  perl-pod-pom-view-restructured
+  # pod2texi provided by texinfo in base-devel
+)
+source=(
+  "$pkgname::git+https://git.savannah.gnu.org/git/parallel.git?signed#tag=${pkgver}"
+  0001-Remove-citation-things.patch
+)
+sha512sums=('aff880e11c6185998eada9acac7344af47cbf5ac1b8656777ca4e2354af72197748abac5d85364158e8b54bf144a3535498ca6301256d1000e83d296b52c76db'
+            'a65d4b57bde00b1dead4773dde4b7cfde581ab3ea3690423c07e9c95d622de43c2ca786bac61c1765a97656f03ff79d07c95537ba0102cad3e19630f19b56d57')
+b2sums=('a6d389ae69758432aadffc5eded49384a5a76dcbbe6abfda76c8542618869fdc3c919677ff7fdedc9a4d475e856abd96303d7506d33a87e63ba35a2bb9a5d975'
+        '259d8c67f81ab716e2f01a0bef2f97288ca875701fcaa396b03f0eef07e1e4abde4767fb8314274593e62f96ed5da381adc3a8937719caa6e2d4229aed3c3b79')
+validpgpkeys=('CDA01A4208C4F74506107E7BD1AB451688888888')
+
+prepare() {
+  cd "$pkgbase"
+
+  # remove citation warnings
+  # https://en.opensuse.org/openSUSE:Packaging_guidelines#Donation_requests
+  patch -p1 -i "$srcdir/0001-Remove-citation-things.patch"
+
+  autoreconf -fiv
+}
+
+build() {
+  cd "$pkgbase"
+
+  ./configure --prefix=/usr
+
+  make
+}
+
+package_parallel() {
+  depends=(perl procps)
+  optdepends=('parallel-docs: documentation')
+
+  cd "$pkgbase"
+
+  make DESTDIR="$pkgdir" install
+
+  # split documentation out of main package
+  mv "$pkgdir/usr/share/doc" docs
+}
+
+package_parallel-docs() {
+  pkgdesc+=' (documentation)'
+
+  cd "$pkgbase"
+
+  install -vd "$pkgdir/usr/share/doc"
+  mv -v docs/* "$pkgdir/usr/share/doc"
+}
+# vim:set ts=2 sw=2 et:

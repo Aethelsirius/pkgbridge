@@ -1,0 +1,17 @@
+#!/usr/bin/make -f
+
+# generate doc & manpage
+override_dh_auto_build:
+	cd doc && \
+	make html && \
+	make text && \
+	make man
+	dh_auto_build
+
+# needed to make the build reproducible
+override_dh_auto_clean:
+	dh_auto_clean
+	rm -f khard/version.py
+
+%:
+	dh $@ --with python3 --buildsystem=pybuild
