@@ -2,11 +2,23 @@ FROM docker.io/gentoo/stage3:latest
 
 COPY --from=docker.io/gentoo/portage:latest /var/db/repos/gentoo /var/db/repos/gentoo
 
+RUN mkdir -p /etc/portage/repos.conf /etc/portage/package.accept_keywords
+
+RUN echo '[pkgbridge]' > /etc/portage/repos.conf/pkgbridge.conf && \
+       echo 'location = /app/output/gentoo' >> /etc/portage/repos.conf/pkgbridge.conf && \
+       echo 'masters = gentoo' >> /etc/portage/repos.conf/pkgbridge.conf;
+
+RUN mkdir -p /etc/portage/gentoo-overlay/metadata /etc/portage/gentoo-overlay/profiles && \
+    echo 'masters = gentoo' > /etc/portage/gentoo-overlay/metadata/layout.conf && \
+    echo 'pkgbridge' > /etc/portage/gentoo-overlay/profiles/repo_name
+
+RUN touch /etc/portage/categories
+
 RUN emerge --quiet-build \
     sys-devel/gcc \
     dev-lang/rust \
     dev-lang/go \
     dev-build/cmake \
-    dev-util/pkgconf
+    dev-util/pkgconf;
 
 WORKDIR /app

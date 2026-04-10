@@ -39,18 +39,56 @@ build_container() {
 enter() {
     local target="$1"
     shift
-    local auto_build=false
+    local with_pkg=false
     while [[ $# -gt 0 ]]; do
         case "$1" in
-            --build|-b) auto_build=true; shift ;;
+            -p|--package) with_pkg=true; shift ;;
             *) shift ;;
         esac
     done
 
-    local build="$(_build_cmd "$target")"
     local cmd_args=(bash)
-    if $auto_build; then
-        cmd_args=(bash -c "${build}; exec bash")
+    if "$with_pkg"; then
+        case "$target" in
+            arch)
+                local pkg_file=$(find output -name "*.pkg.tar.zst" -not -name '*debug*' | head -1)
+                install="sudo pacman -Sy --noconfirm &&
+                    sudo pacman -U --noconfirm /app/output/$(basename $pkg_file)"
+                ;;
+            debian)
+                local deb_file=$(find output -name "*.deb" -not -name "*dbgsym*" | head -1)
+                install="apt-get update &&
+                    dpkg -i /app/output/$(basename $deb_file)"
+                ;;
+            fedora)
+                local rpm_file=$(find output/RPMS -name "*.rpm" -not -name "*debug*" | head -1)
+                local rpm_path="${rpm_file#output/}"
+                install="dnf install -y /app/output/$rpm_path"
+                ;;
+            nix)
+                install="nix-env -f default.nix -i"
+                ;;
+            gentoo)
+                local ebuild_file=$(find output -mindepth 2 -name "*.ebuild" -type f | head -1)
+                local ebuild_dir=$(dirname "$ebuild_file")
+                local ebuild_name=$(basename "$ebuild_file")
+                local relative_dir="${ebuild_dir#output/}"
+                local category=$(basename "$(dirname "$ebuild_dir")")
+                local package_name=$(basename "$ebuild_file" | cut -d- -f1)
+                local full_package_name="$category/$package_name"
+
+                install="echo $full_package_name ~amd64 >> /etc/portage/package.accept_keywords/validation
+                    echo $category >> /etc/portage/categories
+                    cd /app/output/$relative_dir &&
+                    ebuild $ebuild_name manifest &&
+                    emerge -1 $full_package_name::pkgbridge"
+                ;;
+            *)
+                echo "Error: Unknown container '$target'"
+                echo "Available containers: arch, gentoo, fedora, debian, nix, all"
+                return 1
+        esac
+        cmd_args=(bash -c "${install}; exec bash")
     fi
 
     podman run --rm \
@@ -81,29 +119,6 @@ detect_cheating() {
         return 1
     fi
     return 0
-}
-
-_build_cmd() {
-    case "$1" in
-        arch)
-            echo 'makepkg --syncdeps --noconfirm --skippgp -f && find . -maxdepth 1 -name "*.pkg.tar.zst" -not -name "*debug*" -exec pacman -U --noconfirm {} +'
-            ;;
-        gentoo)
-            echo 'ebuild_file=$(find . -name "*.ebuild" | head -1) && ebuild $ebuild_file manifest && emerge -1 $(basename $ebuild_file .ebuild)'
-            ;;
-        debian)
-            echo 'dpkg-buildpackage -b -us -uc && find . -maxdepth 1 -name "*.deb" -not -name "*dbgsym*" -exec dpkg -i {} +'
-            ;;
-        rpm)
-            echo 'rpmbuild -ba SPECS/*.spec && find RPMS -name "*.rpm" -not -name "*debuginfo*" -not -name "*debugsource*" -exec rpm -ivh {} +'
-            ;;
-        nix)
-            echo 'nix-build default.nix && nix-env -f default.nix -i'
-            ;;
-        *)
-            echo "echo 'Unknown target: $1'; exit 1"
-            ;;
-    esac
 }
 
 _install_reference() {
@@ -153,8 +168,10 @@ _install_reference() {
             "
             ;;
         gentoo)
-            echo "SKIP: Gentoo oracle check (emerge too slow)"
-            return 0
+            podman run --rm gentoo bash -c "
+                emerge -1 $distro_pkg > /dev/null 2>&1 &&
+                $test_command
+            "
             ;;
     esac
 }
@@ -196,7 +213,23 @@ _install_generated() {
             "
             ;;
         gentoo)
-            return 0
+            local ebuild_file=$(find output -mindepth 2 -name "*.ebuild" -type f | head -1)
+            local ebuild_dir=$(dirname "$ebuild_file")
+            local ebuild_name=$(basename "$ebuild_file")
+            local relative_dir="${ebuild_dir#output/}"
+            local category=$(basename "$(dirname "$ebuild_dir")")
+            local package_name=$(basename "$ebuild_file" | cut -d- -f1)
+            local full_package_name="$category/$package_name"
+
+
+            podman run --rm -v "$PWD/output:/app/output" gentoo bash -c "
+                echo $full_package_name ~amd64 >> /etc/portage/package.accept_keywords/validation
+                echo $category >> /etc/portage/categories
+                cd /app/output/$relative_dir &&
+                ebuild $ebuild_name manifest > /dev/null 2>&1 &&
+                emerge -1 $full_package_name::pkgbridge > /dev/null 2>&1 &&
+                $test_command
+            "
             ;;
     esac
 }
@@ -262,22 +295,9 @@ validate_and_build() {
     case "$target" in
         arch)
             echo "Running namcap and makepkg..."
-            # local temp_dir=$(mktemp -d -t "pkgbridge-arch-XXXXXX")
-            # trap "rm -rf '$temp_dir'" EXIT
 
-            # Copy only input files (not build artifacts)
-            # cp output/PKGBUILD "$temp_dir/"
-            # cp output/*.tar.* "$temp_dir/" 2>/dev/null || true
-            # cp output/* "$temp_dir/" 2>/dev/null || true
-            # Remove build artifacts to keep clean validation environment
-            # rm -rf "$temp_dir"/{pkg,src} "$temp_dir"/*.pkg.tar.* 2>/dev/null || true
             rm -rf output/{pkg,src} output/*.pkg.tar.* 2>/dev/null || true
 
-            # Run validation in clean temporary space
-            # if podman run --rm -v "$temp_dir:/app/output:Z" arch \
-            #     bash -c "cd /app/output && namcap PKGBUILD && makepkg --skippgp --nodeps -f"; then
-            # chmod 755 "$temp_dir"
-            # chmod -R 644 "$temp_dir"/*
             if ! podman run --rm \
                 --userns=keep-id \
                 -v "$PWD/output:/app/output:Z" \
@@ -294,7 +314,7 @@ validate_and_build() {
                 return 1
             fi
             print_result 0
-            # cp "$temp_dir"/*.pkg.tar.zst output/ 2>/dev/null || true
+
             if [[ -n $package_name ]]; then
                 local reference_file="dataset/pkgbuild/${package_name}/PKGBUILD"
                 local generated_file=$(find output -name PKGBUILD)
@@ -308,7 +328,7 @@ validate_and_build() {
         gentoo)
             echo "Running ebuild manifest..."
             local ebuild_file
-            # Find ebuild in overlay structure
+
             ebuild_file=$(find output -mindepth 2 -name "*.ebuild" -type f | head -1)
             if [ -z "$ebuild_file" ]; then
                 ebuild_file=$(find output -name "*.ebuild" -type f | head -1)
@@ -317,40 +337,17 @@ validate_and_build() {
                 echo "FAIL: No ebuild found in output/"
                 return 1
             fi
-            # Extract directory and filename for proper ebuild command
+
             local ebuild_dir=$(dirname "$ebuild_file")
             local ebuild_name=$(basename "$ebuild_file")
             local relative_dir="${ebuild_dir#output/}"
             local category=$(basename "$(dirname "$ebuild_dir")")
             local full_package_name="$category/$package_name"
-            echo "Found ebuild: $ebuild_name in $relative_dir"
-            # if podman run --rm -v "$PWD/output:/app/output" gentoo \
-            #     bash -c "cd /app/output/$relative_dir && ebuild $ebuild_name manifest"; then
-            #     echo "PASS: Manifest generated successfully"
-            #     return 0
-            # else
-            #     echo "FAIL: Manifest generation failed"
-            #     return 1
-            # fi
 
             if ! podman run --rm -v "$PWD/output:/app/output" gentoo \
                 bash -c "
-                    set -e
-                    # Set up overlay to use mounted directory directly
-                    rm -rf /etc/portage/categories
-                    touch /etc/portage/categories
-                    mkdir -p /etc/portage/repos.conf /app/output/gentoo/metadata /app/output/gentoo/profiles
-                    echo 'masters = gentoo' > /app/output/gentoo/metadata/layout.conf
-                    echo 'pkgbridge' > /app/output/gentoo/profiles/repo_name
-                    echo '[pkgbridge]' > /etc/portage/repos.conf/pkgbridge.conf
-                    echo 'location = /app/output/gentoo' >> /etc/portage/repos.conf/pkgbridge.conf
-                    echo 'masters = gentoo' >> /etc/portage/repos.conf/pkgbridge.conf
                     echo $full_package_name ~amd64 >> /etc/portage/package.accept_keywords/validation
-
-                    # Add category to /etc/portage/categories
                     echo $category >> /etc/portage/categories
-
-                    # Run validation
                     cd /app/output/$relative_dir &&
                     ebuild $ebuild_name manifest &&
                     emerge -1 $full_package_name::pkgbridge
@@ -359,14 +356,6 @@ validate_and_build() {
                 return 1
             fi
 
-            # podman run --rm -v "$PWD/output:/app/output" gentoo \
-            #     bash -c "cd /app/output/$relative_dir && ebuild $ebuild_name manifest\
-            #     && emerge -1 --buildpkgonly =$package_name::overlay"
-            #
-            # print_result "$?" "Manifest generated successfully" "Manifest generation failed"
-
-            # Check for cheating
-            # detect_cheating_gentoo "$ebuild_file" "$ebuild_name"
             print_result 0
             if [[ -n $package_name ]]; then
                 local reference_file=$(find "dataset/ebuild/${package_name}" -name "*.ebuild")
@@ -382,7 +371,6 @@ validate_and_build() {
         debian)
             echo "Running dpkg-buildpackage..."
 
-            # Host-side detection
             local source_dir=""
             local workdir="/app"
 
@@ -401,18 +389,14 @@ validate_and_build() {
                 echo "Using standard Debian structure: $(basename $pkg_dir)"
             fi
 
-            # Simple container execution with correct mount point
             if ! podman run --rm -v "$source_dir:/app" debian bash -c "
                     set -e
-                    cd /app
                     apt-get update
                     apt-get build-dep -y .
                     rm -f debian/compat
                     dpkg-buildpackage -b -us -uc
                     find . -maxdepth 1 -name '*.deb' -not -name '*dbgsym*' -exec dpkg -i {} \;
                 "; then
-                # echo "PASS: Package built successfully"
-                # return 0
                 print_result 1
                 return 1
             fi
@@ -460,17 +444,14 @@ validate_and_build() {
         nix)
             echo "Running nix validation and build..."
 
-            # Check if default.nix exists
             if [ ! -f "output/default.nix" ]; then
                 echo "FAIL: No default.nix found in output/"
                 return 1
             fi
 
-            # Run in nix container: syntax validation + full build
             if ! podman run --rm -v "$PWD/output:/app/output" nix \
                 bash -c "set -e
-                         cd /app/output &&
-                         nix-instantiate --eval default.nix && 
+                         nix-instantiate --eval default.nix &&
                          nix-build default.nix
                          nix-env -f default.nix -i"; then
                 print_result 1
@@ -524,9 +505,10 @@ run() {
                 shift 2
                 ;;
             -h|--help)
-                echo "Usage: main.sh -t TARGET SOURCE"
+                echo "Usage: main.sh -t TARGET [-m MODEL] SOURCE"
                 echo "  -t, --target TARGET   Target format: arch, gentoo, nix, debian, rpm"
-                echo "  SOURCE               Source package file"
+                echo "  -m, --model MODEL     Run `opencode models` to see available models"
+                echo "  SOURCE                Source package file"
                 exit 0
                 ;;
             *)
@@ -729,9 +711,9 @@ case "$1" in
         echo ""
         echo "Commands:"
         echo "  setup [target|all]     Build Podman container images"
-        echo "  enter <target> [--build]  Enter container interactively"
+        echo "  enter <target> [-p|--package]  Enter container interactively"
         echo "  run -t TARGET SOURCE   Translate and validate a package"
-        echo "  validate TARGET PKG    Validate/build only (no LLM)"
+        echo "  validate TARGET [PKG]    Validate/build only (no LLM)"
         echo "  benchmark              Run batch translations"
         echo "  summary                Show translation statistics"
         echo "  -h, --help             Show this help"
