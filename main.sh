@@ -16,15 +16,15 @@ setup() {
             build_container "gentoo"
             build_container "fedora"
             build_container "debian"
-            build_container "nix"
+            build_container "nixos"
             ;;
-        arch|gentoo|fedora|debian|nix)
+        arch|gentoo|fedora|debian|nixos)
             echo "Building $target Podman image..."
             build_container "$target"
             ;;
         *)
             echo "Error: Unknown container '$target'"
-            echo "Available containers: arch, gentoo, fedora, debian, nix, all"
+            echo "Available containers: arch, gentoo, fedora, debian, nixos, all"
             return 1
             ;;
     esac
@@ -33,7 +33,7 @@ setup() {
 
 build_container() {
     local target="$1"
-    podman build -t "$target" -f "Dockerfile.$target" .
+    podman build --signature-policy config/policy.json -t "$target" -f "Dockerfile.$target" .
 }
 
 enter() {
@@ -65,7 +65,7 @@ enter() {
                 local rpm_path="${rpm_file#output/}"
                 install="dnf install -y /app/output/$rpm_path"
                 ;;
-            nix)
+            nixos)
                 install="nix-env -f default.nix -i"
                 ;;
             gentoo)
@@ -85,7 +85,7 @@ enter() {
                 ;;
             *)
                 echo "Error: Unknown container '$target'"
-                echo "Available containers: arch, gentoo, fedora, debian, nix, all"
+                echo "Available containers: arch, gentoo, fedora, debian, nixos, all"
                 return 1
         esac
         cmd_args=(bash -c "${install}; exec bash")
@@ -104,7 +104,7 @@ print_result() {
     local success_msg="${2:-Package built successfully}"
     local failure_msg="${3:-Build failed}"
 
-    if [ "$exit_code" -eq 0 ]; then
+    if [[ "$exit_code" -eq 0 ]]; then
         echo -e "${GREEN}PASS: ${success_msg}${RESET}"
     else
         echo -e "${RED}FAIL: ${failure_msg}${RESET}"
@@ -137,39 +137,39 @@ _install_reference() {
 
     distro_pkg="${distro_pkg#rust-}"
 
-    if [ -z "$distro_pkg" ] || [ "$distro_pkg" = "null" ]; then
+    if [[ -z "$distro_pkg" ]]; then
         distro_pkg="$package_name"
     fi
 
     case "$target" in
         arch)
             podman run --rm arch bash -c "
-                sudo pacman -Sy --noconfirm $distro_pkg > /dev/null 2>&1 &&
+                sudo pacman -Sy --noconfirm $distro_pkg &>/dev/null &&
                 $test_command
             "
             ;;
         debian)
             podman run --rm debian bash -c "
-                apt-get update > /dev/null 2>&1 &&
-                apt-get install -y $distro_pkg > /dev/null 2>&1 &&
+                apt-get update &>/dev/null &&
+                apt-get install -y $distro_pkg &>/dev/null &&
                 $test_command
             "
             ;;
         rpm)
             podman run --rm fedora bash -c "
-                dnf install -y $distro_pkg > /dev/null 2>&1 &&
+                dnf install -y $distro_pkg &>/dev/null &&
                 $test_command
             "
             ;;
         nix)
-            podman run --rm nix bash -c "
-                nix-env -iA nixpkgs.$distro_pkg > /dev/null 2>&1 &&
+            podman run --rm nixos bash -c "
+                nix-env -iA nixpkgs.$distro_pkg &>/dev/null &&
                 $test_command
             "
             ;;
         gentoo)
             podman run --rm gentoo bash -c "
-                emerge -1 $distro_pkg > /dev/null 2>&1 &&
+                emerge -1 $distro_pkg &>/dev/null &&
                 $test_command
             "
             ;;
@@ -184,16 +184,16 @@ _install_generated() {
         arch)
             local pkg_file=$(find output -name "*.pkg.tar.zst" -not -name '*debug*' | head -1)
             podman run --rm -v "$PWD/output:/app/output" arch bash -c "
-                sudo pacman -Sy --noconfirm > /dev/null 2>&1 &&
-                sudo pacman -U --noconfirm /app/output/$(basename $pkg_file) > /dev/null 2>&1 &&
+                sudo pacman -Sy --noconfirm &>/dev/null &&
+                sudo pacman -U --noconfirm /app/output/$(basename $pkg_file) &>/dev/null &&
                 $test_command
             "
             ;;
         debian)
             local deb_file=$(find output -name "*.deb" -not -name "*dbgsym*" | head -1)
             podman run --rm -v "$PWD/output:/app/output" debian bash -c "
-                apt-get update > /dev/null 2>&1 &&
-                dpkg -i /app/output/$(basename $deb_file) > /dev/null 2>&1 &&
+                apt-get update &>/dev/null &&
+                dpkg -i /app/output/$(basename $deb_file) &>/dev/null &&
                 $test_command
             "
             ;;
@@ -201,14 +201,13 @@ _install_generated() {
             local rpm_file=$(find output/RPMS -name "*.rpm" -not -name "*debug*" | head -1)
             local rpm_path="${rpm_file#output/}"
             podman run --rm -v "$PWD/output:/app/output" fedora bash -c "
-                dnf install -y /app/output/$rpm_path > /dev/null 2>&1 &&
+                dnf install -y /app/output/$rpm_path &>/dev/null &&
                 $test_command
             "
             ;;
         nix)
-            podman run --rm -v "$PWD/output:/app/output" nix bash -c "
-                cd /app/output &&
-                nix-env -f default.nix -i > /dev/null 2>&1 &&
+            podman run --rm -v "$PWD/output:/app/output" -w /app/output nixos bash -c "
+                nix-env -f default.nix -i &>/dev/null &&
                 $test_command
             "
             ;;
@@ -226,8 +225,8 @@ _install_generated() {
                 echo $full_package_name ~amd64 >> /etc/portage/package.accept_keywords/validation
                 echo $category >> /etc/portage/categories
                 cd /app/output/$relative_dir &&
-                ebuild $ebuild_name manifest > /dev/null 2>&1 &&
-                emerge -1 $full_package_name::pkgbridge > /dev/null 2>&1 &&
+                ebuild $ebuild_name manifest &>/dev/null &&
+                emerge -1 $full_package_name::pkgbridge &>/dev/null &&
                 $test_command
             "
             ;;
@@ -241,31 +240,34 @@ _run_oracle() {
     local test_command
     test_command=$(jq -r ".packages[] | select(.name == \"$package_name\") | .test_command" oracle.json)
 
-    if [ -z "$test_command" ] || [ "$test_command" = "null" ]; then
+    if [[ -z "$test_command" ]] || [[ "$test_command" = "null" ]]; then
         echo "No oracle entry for $package_name"
         return 0
     fi
 
-    local ref_tmp
-    ref_tmp=$(mktemp)
     local gen_tmp
     gen_tmp=$(mktemp)
 
-    echo "Running oracle reference check..."
-    _install_reference "$target" "$package_name" "$test_command" > "$ref_tmp" 2>&1
-    local ref_rc=$?
-
     echo "Running oracle generated check..."
-    _install_generated "$target" "$test_command" > "$gen_tmp" 2>&1
-    local gen_rc=$?
+    _install_generated "$target" "$test_command" &>"$gen_tmp"
+    if [[ $? -ne 0 ]]; then
+        echo "Oracle check failed: generated command error"
+        rm -f "$gen_tmp"
+        return 1
+    fi
 
-    if [ $ref_rc -ne 0 ] || [ $gen_rc -ne 0 ]; then
-        echo "Oracle check failed: container command error"
+    local ref_tmp
+    ref_tmp=$(mktemp)
+
+    echo "Running oracle reference check..."
+    _install_reference "$target" "$package_name" "$test_command" &>"$ref_tmp"
+    if [[ $? -ne 0 ]]; then
+        echo "Oracle check failed: reference command error"
         rm -f "$ref_tmp" "$gen_tmp"
         return 1
     fi
 
-    if [ ! -s "$ref_tmp" ] || [ ! -s "$gen_tmp" ]; then
+    if [[ ! -s "$ref_tmp" ]] || [[ ! -s "$gen_tmp" ]]; then
         echo "Oracle check failed: empty output"
         rm -f "$ref_tmp" "$gen_tmp"
         return 1
@@ -330,10 +332,10 @@ validate_and_build() {
             local ebuild_file
 
             ebuild_file=$(find output -mindepth 2 -name "*.ebuild" -type f | head -1)
-            if [ -z "$ebuild_file" ]; then
+            if [[ -z "$ebuild_file" ]]; then
                 ebuild_file=$(find output -name "*.ebuild" -type f | head -1)
             fi
-            if [ -z "$ebuild_file" ]; then
+            if [[ -z "$ebuild_file" ]]; then
                 echo "FAIL: No ebuild found in output/"
                 return 1
             fi
@@ -374,14 +376,14 @@ validate_and_build() {
             local source_dir=""
             local workdir="/app"
 
-            if [ -d "output/debian" ]; then
+            if [[ -d "output/debian" ]]; then
                 # Case 1: debian/ directly in output/
                 source_dir="$PWD/output"
                 echo "Using debian/ directly in output/"
             else
                 # Case 2: Look for packagename-version/debian/ structure
                 local pkg_dir=$(find output -maxdepth 1 -type d -name '*-*' | head -1)
-                if [ -z "$pkg_dir" ] || [ ! -d "$pkg_dir/debian" ]; then
+                if [[ -z "$pkg_dir" ]] || [[ ! -d "$pkg_dir/debian" ]]; then
                     echo "FAIL: No debian/ directory found in output/ or any subdirectory"
                     return 1
                 fi
@@ -414,7 +416,7 @@ validate_and_build() {
             ;;
         rpm)
             echo "Running rpmlint and rpmbuild..."
-            if [ ! -d "output/SPECS" ] || [ ! -f output/SPECS/*.spec ]; then
+            if [[ ! -d "output/SPECS" ]] || [ ! -f output/SPECS/*.spec ]; then
                 echo "FAIL: No SPECS directory or spec file found in output/SPECS/"
                 echo "Expected structure: output/SPECS/packagename.spec"
                 return 1
@@ -444,12 +446,12 @@ validate_and_build() {
         nix)
             echo "Running nix validation and build..."
 
-            if [ ! -f "output/default.nix" ]; then
+            if [[ ! -f "output/default.nix" ]]; then
                 echo "FAIL: No default.nix found in output/"
                 return 1
             fi
 
-            if ! podman run --rm -v "$PWD/output:/app/output" nix \
+            if ! podman run --rm -v "$PWD/output:/app/output" -w /app/output nixos \
                 bash -c "set -e
                          nix-instantiate --eval default.nix &&
                          nix-build default.nix
@@ -474,7 +476,7 @@ validate_and_build() {
             return 0
             ;;
         *)
-            echo "Unknown target: $target"
+            echo "Unknown target: $target. Available targets: arch, gentoo, nix, debian, rpm"
             return 1
             ;;
     esac
@@ -518,7 +520,7 @@ run() {
         esac
     done
 
-    if [ -z "$target" ]; then
+    if [[ -z "$target" ]]; then
         echo "Error: -t/--target is required"
         exit 1
     fi
@@ -531,12 +533,12 @@ run() {
             ;;
     esac
 
-    if [ ${#source_files[@]} -eq 0 ]; then
+    if [[ ${#source_files[@]} -eq 0 ]]; then
         echo "Error: At least one SOURCE file is required"
         exit 1
     fi
     for file in "${source_files[@]}"; do
-        if [ ! -f "$file" ]; then
+        if [[ ! -f "$file" ]]; then
             echo "Error: SOURCE file '$file' does not exist"
             exit 1
         fi
@@ -589,7 +591,7 @@ run() {
 }
 
 summary() {
-    if [ ! -f results.log ]; then
+    if [[ ! -f results.log ]]; then
         echo "No results found. Run some translations first."
         exit 0
     fi

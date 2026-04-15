@@ -222,7 +222,7 @@
     },
     {
       "name": "httpie",
-      "test_command": "http -h"
+      "test_command": "httpie -h"
     },
     {
       "name": "tcpdump",
