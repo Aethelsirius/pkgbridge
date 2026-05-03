@@ -1001,12 +1001,12 @@
       "ebuild": "app-misc/trash-cli"
     },
     {
-      "name": "unison",
-      "deb": "meta-unison",
-      "rpm": "unison",
-      "pkgbuild": "unison",
-      "nix": "unison",
-      "ebuild": "net-misc/unison"
+      "name": "rlwrap",
+      "deb": "rlwrap",
+      "rpm": "rlwrap",
+      "pkgbuild": "rlwrap",
+      "nix": "rlwrap",
+      "ebuild": "app-misc/rlwrap"
     },
     {
       "name": "w3m",

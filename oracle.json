@@ -321,8 +321,8 @@
       "test_command": "aria2c -h"
     },
     {
-      "name": "unison",
-      "test_command": "unison -help"
+      "name": "rlwrap",
+      "test_command": "rlwrap -h"
     },
     {
       "name": "valgrind",

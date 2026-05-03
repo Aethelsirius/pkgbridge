@@ -2,7 +2,10 @@ FROM docker.io/gentoo/stage3:latest
 
 COPY --from=docker.io/gentoo/portage:latest /var/db/repos/gentoo /var/db/repos/gentoo
 
-RUN mkdir -p /etc/portage/repos.conf /etc/portage/package.accept_keywords
+RUN mkdir -p /etc/portage/repos.conf /etc/portage/package.accept_keywords /app/output
+
+RUN echo '[gentoo]' > /etc/portage/repos.conf/gentoo.conf && \
+       echo 'location = /var/db/repos/gentoo' >> /etc/portage/repos.conf/gentoo.conf;
 
 RUN echo '[pkgbridge]' > /etc/portage/repos.conf/pkgbridge.conf && \
        echo 'location = /app/output/gentoo' >> /etc/portage/repos.conf/pkgbridge.conf && \

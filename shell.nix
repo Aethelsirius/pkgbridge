@@ -4,8 +4,8 @@ pkgs.mkShell {
   name = "my-dev-shell";
 
   buildInputs = with pkgs; [
+    python312
     python312Packages.python-debian
-    python312Packages.pip
     podman
     jq
     bc
@@ -13,14 +13,15 @@ pkgs.mkShell {
   shellHook = ''
     echo "Welcome to dev shell!"
 
-    if [ ! -d ".venv" ]; then
-      python -m venv .venv
+    if [ ! -x ".venv/bin/python" ]; then
+      echo "Recreating virtual environment..."
+      rm -rf .venv
+      python3.12 -m venv --copies .venv
     fi
-
     source .venv/bin/activate
-    pip install python-rpm-spec
-    pip install git+https://github.com/Thanatisia/makefile-parser-python
 
+    pip show python-rpm-spec >/dev/null 2>&1 || pip install python-rpm-spec
+    pip show makefile-parser >/dev/null 2>&1 || pip install git+https://github.com/Thanatisia/makefile-parser-python
     echo "Virtual environment activated"
   '';
 }

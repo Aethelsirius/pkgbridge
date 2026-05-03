@@ -5,6 +5,8 @@ RED='\033[0;31m'
 GREEN='\033[0;32m'
 BOLD_BLUE='\033[1;34m'
 RESET='\033[0m'
+LOG_ENABLED=false
+COPY_ENABLED=false
 
 setup() {
     local target="${1:-all}"
@@ -74,7 +76,7 @@ enter() {
                 local ebuild_name=$(basename "$ebuild_file")
                 local relative_dir="${ebuild_dir#output/}"
                 local category=$(basename "$(dirname "$ebuild_dir")")
-                local package_name=$(basename "$ebuild_file" | cut -d- -f1)
+                local package_name=$(basename "$ebuild_file" | sed 's/-[0-9].*//')
                 local full_package_name="$category/$package_name"
 
                 install="echo $full_package_name ~amd64 >> /etc/portage/package.accept_keywords/validation
@@ -128,11 +130,11 @@ _install_reference() {
 
     local distro_pkg
     case "$target" in
-        arch)    distro_pkg=$(jq -r ".packages[] | select(.name == \"$package_name\") | .pkgbuild" package_list.json) ;;
-        debian)  distro_pkg=$(jq -r ".packages[] | select(.name == \"$package_name\") | .deb" package_list.json) ;;
-        rpm)     distro_pkg=$(jq -r ".packages[] | select(.name == \"$package_name\") | .rpm" package_list.json) ;;
-        nix)     distro_pkg=$(jq -r ".packages[] | select(.name == \"$package_name\") | .nix" package_list.json) ;;
-        gentoo)  distro_pkg=$(jq -r ".packages[] | select(.name == \"$package_name\") | .ebuild" package_list.json | cut -d/ -f2) ;;
+        pkgbuild)    distro_pkg=$(jq -r ".packages[] | select(.name == \"$package_name\") | .pkgbuild" package_list.json) ;;
+        deb)         distro_pkg=$(jq -r ".packages[] | select(.name == \"$package_name\") | .deb" package_list.json) ;;
+        rpm)         distro_pkg=$(jq -r ".packages[] | select(.name == \"$package_name\") | .rpm" package_list.json) ;;
+        nix)         distro_pkg=$(jq -r ".packages[] | select(.name == \"$package_name\") | .nix" package_list.json) ;;
+        ebuild)      distro_pkg=$(jq -r ".packages[] | select(.name == \"$package_name\") | .ebuild" package_list.json | cut -d/ -f2) ;;
     esac
 
     distro_pkg="${distro_pkg#rust-}"
@@ -142,13 +144,13 @@ _install_reference() {
     fi
 
     case "$target" in
-        arch)
+        pkgbuild)
             podman run --rm arch bash -c "
                 sudo pacman -Sy --noconfirm $distro_pkg &>/dev/null &&
                 $test_command
             "
             ;;
-        debian)
+        deb)
             podman run --rm debian bash -c "
                 apt-get update &>/dev/null &&
                 apt-get install -y $distro_pkg &>/dev/null &&
@@ -167,7 +169,7 @@ _install_reference() {
                 $test_command
             "
             ;;
-        gentoo)
+        ebuild)
             podman run --rm gentoo bash -c "
                 emerge -1 $distro_pkg &>/dev/null &&
                 $test_command
@@ -181,7 +183,7 @@ _install_generated() {
     local test_command="$2"
 
     case "$target" in
-        arch)
+        pkgbuild)
             local pkg_file=$(find output -name "*.pkg.tar.zst" -not -name '*debug*' | head -1)
             podman run --rm -v "$PWD/output:/app/output" arch bash -c "
                 sudo pacman -Sy --noconfirm &>/dev/null &&
@@ -189,7 +191,7 @@ _install_generated() {
                 $test_command
             "
             ;;
-        debian)
+        deb)
             local deb_file=$(find output -name "*.deb" -not -name "*dbgsym*" | head -1)
             podman run --rm -v "$PWD/output:/app/output" debian bash -c "
                 apt-get update &>/dev/null &&
@@ -211,13 +213,13 @@ _install_generated() {
                 $test_command
             "
             ;;
-        gentoo)
+        ebuild)
             local ebuild_file=$(find output -mindepth 2 -name "*.ebuild" -type f | head -1)
             local ebuild_dir=$(dirname "$ebuild_file")
             local ebuild_name=$(basename "$ebuild_file")
             local relative_dir="${ebuild_dir#output/}"
             local category=$(basename "$(dirname "$ebuild_dir")")
-            local package_name=$(basename "$ebuild_file" | cut -d- -f1)
+            local package_name=$(basename "$ebuild_file" | sed 's/-[0-9].*//')
             local full_package_name="$category/$package_name"
 
 
@@ -292,10 +294,12 @@ _run_oracle() {
 validate_and_build() {
     local target="$1"
     local package_name="$2"
+    ORACLE_RESULT=-1
+    LAST_EDIT_DISTANCE=-1
     echo ""
     echo "=== Validating and building ==="
     case "$target" in
-        arch)
+        pkgbuild)
             echo "Running namcap and makepkg..."
 
             rm -rf output/{pkg,src} output/*.pkg.tar.* 2>/dev/null || true
@@ -324,10 +328,11 @@ validate_and_build() {
                 echo "Edit distance: $edit_distance"
                 LAST_EDIT_DISTANCE="$edit_distance"
                 _run_oracle "$target" "$package_name"
+                ORACLE_RESULT="$?"
             fi
             return 0
             ;;
-        gentoo)
+        ebuild)
             echo "Running ebuild manifest..."
             local ebuild_file
 
@@ -344,7 +349,8 @@ validate_and_build() {
             local ebuild_name=$(basename "$ebuild_file")
             local relative_dir="${ebuild_dir#output/}"
             local category=$(basename "$(dirname "$ebuild_dir")")
-            local full_package_name="$category/$package_name"
+            local computed_package_name=$(basename "$ebuild_file" | sed 's/-[0-9].*//')
+            local full_package_name="$category/${package_name:-$computed_package_name}"
 
             if ! podman run --rm -v "$PWD/output:/app/output" gentoo \
                 bash -c "
@@ -367,10 +373,11 @@ validate_and_build() {
                 detect_cheating "$edit_distance"
                 LAST_EDIT_DISTANCE="$edit_distance"
                 _run_oracle "$target" "$package_name"
+                ORACLE_RESULT="$?"
             fi
             return 0
             ;;
-        debian)
+        deb)
             echo "Running dpkg-buildpackage..."
 
             local source_dir=""
@@ -411,6 +418,7 @@ validate_and_build() {
                 detect_cheating "$edit_distance"
                 LAST_EDIT_DISTANCE="$edit_distance"
                 _run_oracle "$target" "$package_name"
+                ORACLE_RESULT="$?"
             fi
             return 0
             ;;
@@ -440,6 +448,7 @@ validate_and_build() {
                 detect_cheating "$edit_distance"
                 LAST_EDIT_DISTANCE="$edit_distance"
                 _run_oracle "$target" "$package_name"
+                ORACLE_RESULT="$?"
             fi
             return 0
             ;;
@@ -472,11 +481,12 @@ validate_and_build() {
                 detect_cheating "$edit_distance"
                 LAST_EDIT_DISTANCE="$edit_distance"
                 _run_oracle "$target" "$package_name"
+                ORACLE_RESULT="$?"
             fi
             return 0
             ;;
         *)
-            echo "Unknown target: $target. Available targets: arch, gentoo, nix, debian, rpm"
+            echo "Unknown target: $target. Available targets: pkgbuild, rpm, ebuild, deb, nix"
             return 1
             ;;
     esac
@@ -489,7 +499,7 @@ _log_result() {
     local package_name="$4"
     local model="$5"
 
-    echo "${source_format},${target},${package_name},${model},${exit_code},${LAST_EDIT_DISTANCE:--}" >> results.log
+    echo "${source_format},${target},${package_name},${model},${exit_code},${LAST_EDIT_DISTANCE:--},${ORACLE_RESULT:--}" >> results.log
 }
 
 run() {
@@ -506,10 +516,20 @@ run() {
                 model="$2"
                 shift 2
                 ;;
+            -l|--log)
+                LOG_ENABLED=true
+                shift
+                ;;
+            -c|--copy)
+                COPY_ENABLED=true
+                shift
+                ;;
             -h|--help)
-                echo "Usage: main.sh -t TARGET [-m MODEL] SOURCE"
-                echo "  -t, --target TARGET   Target format: arch, gentoo, nix, debian, rpm"
-                echo "  -m, --model MODEL     Run `opencode models` to see available models"
+                echo "Usage: main.sh -t TARGET [-m MODEL] [-l] SOURCE"
+                echo "  -t, --target TARGET   Target format: pkgbuild, rpm, ebuild, deb, nix"
+                echo "  -m, --model MODEL     Run 'opencode models' to see available models"
+                echo "  -l, --log             Capture entire run output to log/{source}->{target}-{package}.log"
+                echo "  -c, --copy            Copy the successfully translated package to the completed/ directory"
                 echo "  SOURCE                Source package file"
                 exit 0
                 ;;
@@ -526,9 +546,9 @@ run() {
     fi
 
     case "$target" in
-        arch|gentoo|nix|debian|rpm) ;;
+        pkgbuild|rpm|ebuild|deb|nix) ;;
         *)
-            echo "Error: invalid target '$target'. Must be: arch, gentoo, nix, debian, rpm"
+            echo "Error: invalid target '$target'. Must be: pkgbuild, rpm, ebuild, deb, nix"
             exit 1
             ;;
     esac
@@ -543,6 +563,26 @@ run() {
             exit 1
         fi
     done
+
+    local package_name
+    package_name=$(dirname "${source_files[0]}" | xargs basename)
+
+    local source_format
+    case "$(basename "${source_files[0]}")" in
+        PKGBUILD)       source_format="pkgbuild" ;;
+        *.spec)         source_format="rpm" ;;
+        *.ebuild)       source_format="ebuild" ;;
+        control|rules)  source_format="deb" ;;
+        *.nix)          source_format="nix" ;;
+    esac
+
+    if [[ "$LOG_ENABLED" == true ]]; then
+        mkdir -p logs
+        local log_file="logs/${source_format}->${target}-${package_name}.log"
+        exec 3>&1 4>&2
+        exec > >(tee "$log_file") 2>&1
+    fi
+
 
     mkdir -p input
     python3 src/ir.py "${source_files[@]}" -o input/ir.json
@@ -573,21 +613,21 @@ run() {
 
     printf "${BOLD_BLUE}Running manual validation${RESET}\n"
 
-    local package_name
-    package_name=$(dirname "${source_files[0]}" | xargs basename)
-
-    local source_format
-    case "$(basename "${source_files[0]}")" in
-        PKGBUILD) source_format="pkgbuild" ;;
-        *.spec)   source_format="rpm" ;;
-        *.ebuild) source_format="ebuild" ;;
-        control|rules)  source_format="debian" ;;
-        *.nix)    source_format="nix" ;;
-    esac
-
     validate_and_build "$target" "$package_name"
+    local validation_result=$?
 
-    _log_result "$?" "$source_format" "$target" "$package_name" "$MODEL"
+    _log_result "$validation_result" "$source_format" "$target" "$package_name" "$MODEL"
+
+    if [[ "$COPY_ENABLED" == true && "$validation_result" -eq 0 ]]; then
+        mkdir -p "completed/${target}/${package_name}"
+        cp -r output/* "completed/${target}/${package_name}"
+        echo "Copied successfully translated package to completed/${target}/${package_name}"
+    fi
+
+    if [[ "$LOG_ENABLED" == true ]]; then
+        exec 1>&3 2>&4
+        exec 3>&- 4>&-
+    fi
 }
 
 summary() {
@@ -626,14 +666,18 @@ benchmark() {
             -t|--target)   target_fmt="$2"; shift 2 ;;
             -m|--model)    model="$2"; shift 2 ;;
             -p|--packages) packages="$2"; shift 2 ;;
+            -l|--log)      LOG_ENABLED=true; shift ;;
+            -c|--copy)     COPY_ENABLED=true; shift ;;
             -h|--help)
                 echo "Usage: main.sh benchmark -s SOURCE -t TARGET [options]"
                 echo ""
                 echo "Options:"
-                echo "  -s, --source FORMAT   Source format: pkgbuild, rpm, ebuild, debian, nix"
-                echo "  -t, --target FORMAT   Target format: pkgbuild, rpm, ebuild, debian, nix"
+                echo "  -s, --source FORMAT   Source format: pkgbuild, rpm, ebuild, deb, nix"
+                echo "  -t, --target FORMAT   Target format: pkgbuild, rpm, ebuild, deb, nix"
                 echo "  -m, --model MODEL     Model name (auto-prefixes 'opencode/' if no '/' present)"
                 echo "  -p, --packages LIST   Comma-separated package list (default: all matching packages)"
+                echo "  -l, --log             Capture entire run output to log/{source}->{target}-{package}.log"
+                echo "  -c, --copy            Copy the successfully translated package to the completed/ directory"
                 echo "  -h, --help            Show this help"
                 return 0
                 ;;
@@ -651,7 +695,7 @@ benchmark() {
             pkgbuild) echo "dataset/pkgbuild" ;;
             rpm)      echo "dataset/rpm" ;;
             ebuild)   echo "dataset/ebuild" ;;
-            debian)   echo "dataset/deb" ;;
+            deb)      echo "dataset/deb" ;;
             nix)      echo "dataset/nixpkgs" ;;
         esac
     }
@@ -684,7 +728,7 @@ benchmark() {
             pkgbuild) src_files=("dataset/pkgbuild/$pkg/PKGBUILD") ;;
             rpm)      src_files=("$(find "dataset/rpm/$pkg" -name "*.spec")") ;;
             ebuild)   src_files=("$(find "dataset/ebuild/$pkg" -name "*.ebuild")") ;;
-            debian)   src_files=("dataset/deb/$pkg/control" "dataset/deb/$pkg/rules") ;;
+            deb)      src_files=("dataset/deb/$pkg/control" "dataset/deb/$pkg/rules") ;;
             nix)      src_files=("dataset/nixpkgs/$pkg/default.nix") ;;
         esac
 
@@ -693,11 +737,13 @@ benchmark() {
             continue
         fi
 
+        rm -rf output
+
+        run_flags=()
         if [[ -n "$model" ]]; then
-            run -t "$target_fmt" -m "$model" "${src_files[@]}"
-        else
-            run -t "$target_fmt" "${src_files[@]}"
+            run_flags+=("-m" "$model")
         fi
+        run -t "$target_fmt" "${run_flags[@]}" "${src_files[@]}"
         echo ""
     done
 }
@@ -708,17 +754,17 @@ case "$1" in
     validate) validate_and_build "$2" "$3" ;;
     summary) summary ;;
     benchmark) benchmark "${@:2}" ;;
-    -h|--help)
+    run) run "${@:2}" ;;
+    *)
         echo "Usage: main.sh <command> [options]"
         echo ""
         echo "Commands:"
-        echo "  setup [target|all]     Build Podman container images"
+        echo "  setup [target|all]             Build Podman container images"
         echo "  enter <target> [-p|--package]  Enter container interactively"
-        echo "  run -t TARGET SOURCE   Translate and validate a package"
-        echo "  validate TARGET [PKG]    Validate/build only (no LLM)"
-        echo "  benchmark              Run batch translations"
-        echo "  summary                Show translation statistics"
-        echo "  -h, --help             Show this help"
+        echo "  run -t TARGET SOURCE           Translate and validate a package"
+        echo "  validate TARGET [PKG]          Validate/build only (no LLM)"
+        echo "  benchmark                      Run batch translations"
+        echo "  summary                        Show translation statistics"
+        echo "  -h, --help                     Show this help"
         ;;
-    *) run "$@" ;;
 esac
