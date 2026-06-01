@@ -14,6 +14,7 @@ Write a Debian package from the input. That's all.
 3. **Depends** - runtime dependencies only (use `${shlibs:Depends}`, `${misc:Depends}`)
 4. **Source Acquisition Required** - You MUST download and extract the source code into the package directory
 5. **Don't touch the container** - no apt, no dpkg, no mkdir in validation commands
+6. Before writing dependencies, verify they exist: `podman run --rm debian apt-cache show <name>`
 
 ## Process
 
@@ -25,6 +26,10 @@ Follow these steps in order:
 4. **Handle source preparation**: If the source requires autogen.sh or similar preparation, ensure debian/rules handles it
 5. **Generate debian/ files**: Create all required debian packaging files
 6. **Validate structure**: Ensure the final structure has source files + debian/ directory
+7. Build: Run `podman run --rm -v $PWD/output:/app/output debian bash -c "cd /app/output/packagename-version && dpkg-buildpackage -b -us -uc"`
+8. If the build fails, analyze the error, fix the issue, and go back to step 7. Repeat until the build succeeds.
+9. Run `./main.sh validate deb` as final validation
+10. If validation fails, fix errors and go back to step 7
 
 ## Output
 
@@ -66,6 +71,14 @@ YOU MUST download, extract, and prepare source files. Generate debian/rules that
 ```bash
 podman run --rm -v $PWD/output:/app/output debian bash -c "cd /app/output/packagename-version && dpkg-buildpackage -b -us -uc"
 ```
+
+**CRITICAL:** If the build fails, you MUST fix the error and retry. Do not stop after one failure. Keep iterating until the build succeeds.
+
+**CRITICAL:** You MUST use the podman container commands for building. Do NOT run build tools directly on the host system. Only the container provides the correct distribution environment.
+
+**CRITICAL:** Do NOT look up existing package definitions online. You must translate from the IR data only.
+
+- `./main.sh validate deb`: Run full validation (dpkg-buildpackage in Debian container)
 
 Replace `packagename-version` with the actual directory name created (e.g., `tmux-3.6a`).
 

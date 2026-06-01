@@ -4,9 +4,8 @@ You are translating packages to Fedora RPM format.
 
 ## Available Tools
 
-- `rpmlint`: Check spec files for RPM policy compliance (primary validation tool)
-- `dnf builddep`: Install build dependencies from spec file
-- `rpmbuild -ba`: Build RPM packages in standard directory structure
+- `podman run --rm -v $PWD/output:/app/output fedora rpmlint /app/output/SPECS/*.spec`: Check spec files...
+- `podman run --rm -v $PWD/output:/app/output -w /app/output fedora bash -c "rpmbuild -ba /app/output/SPECS/*.spec"`: Build RPM packages in container
 
 ## Process
 
@@ -19,6 +18,12 @@ You are translating packages to Fedora RPM format.
 7. Run build test in container to verify it builds
 8. Run `./main.sh validate rpm` as final validation test
 9. If validation fails, analyze errors and fix issues
+
+**CRITICAL:** If the build fails, you MUST fix the error and retry. Do not stop after one failure. Keep iterating until the build succeeds.
+
+**CRITICAL:** You MUST use the podman container commands for building. Do NOT run build tools directly on the host system. Only the container provides the correct distribution environment.
+
+**CRITICAL:** Do NOT look up existing package definitions online. You must translate from the IR data only.
 
 ## Output
 
@@ -38,3 +43,4 @@ Save files in proper RPM directory structure:
 - **Standard sections**: %prep, %build, %install, %files, %changelog. Include `%license` and `%doc` in %files
 - **Release format**: Always use `Release: 1%{?dist}` for proper distribution tagging
 - **Avoid bundling flags**: Use system libraries, avoid -DUSE_BUNDLED unless necessary
+- Before writing dependencies, verify they exist: `podman run --rm fedora dnf info <name>`

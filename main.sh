@@ -605,11 +605,18 @@ run() {
         MODEL="${models[0]}"
     fi
 
+    local dataset_tmp=$(mktemp -d -t pkgbridge-dataset-XXXXXXXXXX)
+    trap 'mv "$dataset_tmp/dataset" .; rm -rf "$dataset_tmp"; exit 1' INT TERM
+    mv dataset "$dataset_tmp"
+
     opencode run \
         -m "${MODEL}" \
         --agent build \
         "$(cat docs/prompts/${target}.md)" \
         -f input/ir.json
+
+    mv "$dataset_tmp/dataset" .
+    rm -rf "$dataset_tmp"
 
     printf "${BOLD_BLUE}Running manual validation${RESET}\n"
 
@@ -689,6 +696,26 @@ benchmark() {
         return 1
     fi
 
+
+    models=(
+        "opencode/minimax-m2.5-free"
+        "opencode/gpt-5-nano"
+        "opencode/nemotron-3-super-free"
+        "opencode/big-pickle"
+        "opencode/qwen3.6-plus-free"
+    )
+
+    if [[ -n "$model" ]]; then
+        if [[ "$model" != *"/"* ]]; then
+            MODEL="opencode/$model"
+        else
+            MODEL="$model"
+        fi
+    else
+        MODEL="${models[0]}"
+    fi
+
+
     format_to_dataset() {
         local format="$1"
         case "$format" in
@@ -717,7 +744,7 @@ benchmark() {
 
     echo "Benchmark: $source_fmt → $target_fmt, ${#pkg_list[@]} packages"
     for pkg in "${pkg_list[@]}"; do
-        if grep -q "^${source_fmt},${target_fmt},${pkg}," results.log 2>/dev/null; then
+        if grep -q "^${source_fmt},${target_fmt},${pkg},${MODEL}," results.log 2>/dev/null; then
             echo "SKIP: $pkg (already logged)"
             continue
         fi
@@ -741,7 +768,7 @@ benchmark() {
 
         run_flags=()
         if [[ -n "$model" ]]; then
-            run_flags+=("-m" "$model")
+            run_flags+=("-m" "$MODEL")
         fi
         run -t "$target_fmt" "${run_flags[@]}" "${src_files[@]}"
         echo ""
